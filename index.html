@@ -1,0 +1,4271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مسار | رحلات التركيز والدراسة</title>
+  <meta name="description" content="تطبيق ويب عربي مستقل للتركيز والدراسة لطلاب الجامعة مستوحى من رحلات السفر، مع بطاقة صعود ومؤقت بصري وصوت أجواء وجواز سفر رقمي." />
+  <meta property="og:title" content="مسار | رحلات التركيز والدراسة" />
+  <meta property="og:description" content="تطبيق ويب عربي مستقل للتركيز والدراسة لطلاب الجامعة مستوحى من رحلات السفر، مع بطاقة صعود ومؤقت بصري وصوت أجواء وجواز سفر رقمي." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#090E1A" />
+
+  <!-- أيقونة التطبيق المدمجة بصيغة SVG بدون الحاجة لملفات خارجية -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090E1A'/%3E%3Cpath d='M16 40c10-2 22-8 32-18l-8 24-7-8-17 2z' fill='%23E8B86D'/%3E%3Ccircle cx='18' cy='42' r='3' fill='%233DB8A8'/%3E%3C/svg%3E" />
+
+  <!-- خطوط عربية أنيقة مع بدائل نظام تلقائية للعمل بدون إنترنت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. نظام الألوان والمتغيرات التصميمية (قاعدة 60-30-10 للسماء الليلية)
+       ===================================================================== */
+    :root {
+      /* 60%: خلفية السماء الليلية الهادئة */
+      --bg-sky: #090e1a;
+      --bg-sky-deep: #060a14;
+      --bg-horizon: #111c33;
+
+      /* 30%: الأسطح الهيكلية والحدود الهادئة */
+      --surface: #101829;
+      --surface-elevated: #162036;
+      --surface-inset: #0c1322;
+      --border: #23314c;
+      --border-strong: #324568;
+
+      /* ألوان النصوص (تباين مريح يتجاوز معيار WCAG AA) */
+      --text-primary: #eef2f7;
+      --text-secondary: #b0bfd4;
+      --text-muted: #7f92ae;
+
+      /* 10%: الألوان المميزة للتركيز والتمييز بين الطائرة والسيارة */
+      --accent-air: #e8b86d;        /* ذهبي هادئ مستوحى من لوحات الطيران */
+      --accent-air-hover: #f2c985;
+      --accent-air-soft: rgba(232, 184, 109, 0.13);
+
+      --accent-road: #3db8a8;       /* فيروزي هادئ للطرق البرية والأختام */
+      --accent-road-hover: #53cbb9;
+      --accent-road-soft: rgba(61, 184, 168, 0.13);
+
+      --accent-danger: #e07a6b;     /* مرجاني ناعم للتنبيه وإنهاء الرحلة */
+      --accent-danger-soft: rgba(224, 122, 107, 0.13);
+
+      /* الخطوط */
+      --font-display: 'Tajawal', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+      --font-body: 'IBM Plex Sans Arabic', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* المقاسات والانحناءات والظلال */
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 18px 42px -24px rgba(0, 0, 0, 0.72);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* اللون الفعّال يتغير ديناميكياً حسب وسيلة السفر (طائرة / سيارة) */
+      --mode-accent: var(--accent-air);
+      --mode-accent-hover: var(--accent-air-hover);
+      --mode-accent-soft: var(--accent-air-soft);
+    }
+
+    body[data-mode="car"] {
+      --mode-accent: var(--accent-road);
+      --mode-accent-hover: var(--accent-road-hover);
+      --mode-accent-soft: var(--accent-road-soft);
+    }
+
+    /* =====================================================================
+       2. الإعدادات الأساسية وإعادة الضبط
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background-color: var(--bg-sky);
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* تعويض بصري للنصوص الفاتحة على الخلفية الداكنة */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--mode-accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       3. خلفية السماء الليلية والنجوم الخفيفة المريحة للعين
+       ===================================================================== */
+    .night-sky {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 50% at 50% -10%, rgba(28, 49, 89, 0.58) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(232, 184, 109, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(61, 184, 168, 0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #0b1325 0%, #090e1a 55%, #060a14 100%);
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 8% 14%, rgba(238, 242, 247, 0.55), transparent),
+        radial-gradient(1px 1px at 18% 38%, rgba(238, 242, 247, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 27% 12%, rgba(232, 184, 109, 0.4), transparent),
+        radial-gradient(1px 1px at 36% 29%, rgba(238, 242, 247, 0.3), transparent),
+        radial-gradient(1.2px 1.2px at 49% 9%, rgba(238, 242, 247, 0.45), transparent),
+        radial-gradient(1px 1px at 61% 22%, rgba(238, 242, 247, 0.32), transparent),
+        radial-gradient(1.5px 1.5px at 73% 16%, rgba(238, 242, 247, 0.5), transparent),
+        radial-gradient(1px 1px at 84% 31%, rgba(232, 184, 109, 0.32), transparent),
+        radial-gradient(1.2px 1.2px at 92% 11%, rgba(238, 242, 247, 0.42), transparent),
+        radial-gradient(1px 1px at 14% 66%, rgba(238, 242, 247, 0.25), transparent),
+        radial-gradient(1px 1px at 78% 72%, rgba(238, 242, 247, 0.22), transparent),
+        radial-gradient(1.2px 1.2px at 42% 81%, rgba(61, 184, 168, 0.25), transparent);
+      opacity: 0.72;
+    }
+
+    /* =====================================================================
+       4. الشريط العلوي (Top Bar من 3 مناطق نظيفة)
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(35, 49, 76, 0.75);
+      background: rgba(9, 14, 26, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .brand svg {
+      width: 22px;
+      height: 22px;
+      color: var(--mode-accent);
+      transition: color var(--transition);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav-btn {
+      position: relative;
+      padding: 0.45rem 0.15rem;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color var(--transition);
+    }
+
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -0.15rem;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--mode-accent);
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform var(--transition), opacity var(--transition);
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-btn.is-active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-btn.is-active::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .topbar-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .topbar-action:hover {
+      border-color: var(--mode-accent);
+      color: var(--mode-accent);
+    }
+
+    .topbar-action.is-sound-on {
+      border-color: var(--mode-accent);
+      background: var(--mode-accent-soft);
+      color: var(--mode-accent);
+    }
+
+    /* =====================================================================
+       5. الحاوية الرئيسية وانتقالات الشاشات
+       ===================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 2.25rem 1.5rem 3.5rem;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.is-active {
+      display: block;
+      animation: viewEnter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* عنوان القسم الرئيسي */
+    .page-intro {
+      margin-bottom: 2rem;
+    }
+
+    .page-intro h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      text-wrap: balance;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-intro p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 60ch;
+    }
+
+    /* =====================================================================
+       6. الأزرار والحقول التفاعلية المشتركة
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 46px;
+      padding: 0.72rem 1.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--mode-accent);
+      color: #090e1a;
+    }
+
+    .btn-primary:hover {
+      background: var(--mode-accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--mode-accent);
+      color: var(--mode-accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--accent-danger-soft);
+      border: 1px solid rgba(224, 122, 107, 0.35);
+      color: var(--accent-danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(224, 122, 107, 0.22);
+      border-color: var(--accent-danger);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .input-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-control:hover {
+      border-color: var(--border-strong);
+    }
+
+    .input-control:focus {
+      border-color: var(--mode-accent);
+      background: #0e1628;
+      outline: none;
+    }
+
+    .input-control.is-invalid {
+      border-color: var(--accent-danger);
+    }
+
+    .field-error {
+      font-size: 0.82rem;
+      color: var(--accent-danger);
+      min-height: 1.2em;
+    }
+
+    /* خط فاصل رقيق */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.4rem 0;
+    }
+
+    /* رسالة تنبيه لطيفة (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      padding: 0.72rem 1.2rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       7. الشاشة الأولى: إعداد الرحلة الدراسية
+       ===================================================================== */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .panel-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* اختيار وسيلة السفر: طائرة أو سيارة */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .mode-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      min-height: 64px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      text-align: right;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .mode-option:hover {
+      border-color: var(--border-strong);
+    }
+
+    .mode-option .mode-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .mode-option .mode-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .mode-option .mode-name {
+      display: block;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .mode-option .mode-desc {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mode-option[aria-pressed="true"][data-select-mode="plane"] {
+      border-color: var(--accent-air);
+      background: var(--accent-air-soft);
+    }
+
+    .mode-option[aria-pressed="true"][data-select-mode="plane"] .mode-icon {
+      background: rgba(232, 184, 109, 0.2);
+      color: var(--accent-air);
+    }
+
+    .mode-option[aria-pressed="true"][data-select-mode="car"] {
+      border-color: var(--accent-road);
+      background: var(--accent-road-soft);
+    }
+
+    .mode-option[aria-pressed="true"][data-select-mode="car"] .mode-icon {
+      background: rgba(61, 184, 168, 0.2);
+      color: var(--accent-road);
+    }
+
+    /* تبويب الاختيار بين الوجهات الجاهزة والرحلة المخصصة */
+    .segment-bar {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      gap: 4px;
+      margin-bottom: 1.25rem;
+    }
+
+    .segment-btn {
+      padding: 0.5rem 1rem;
+      min-height: 38px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .segment-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segment-btn.is-active {
+      background: var(--surface-elevated);
+      color: var(--mode-accent);
+    }
+
+    /* قائمة الوجهات الجاهزة */
+    .destinations-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .destination-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .dest-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 1.05rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      text-align: right;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .dest-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .dest-card.is-selected {
+      border-color: var(--mode-accent);
+      background: var(--mode-accent-soft);
+    }
+
+    .dest-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .dest-city {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .dest-code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .dest-card.is-selected .dest-code {
+      color: var(--mode-accent);
+    }
+
+    .dest-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      border-top: 1px solid rgba(35, 49, 76, 0.7);
+      padding-top: 0.65rem;
+    }
+
+    .dest-duration {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* إعداد الرحلة المخصصة */
+    .custom-trip-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      padding: 0.5rem 0.9rem;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.is-active {
+      border-color: var(--mode-accent);
+      background: var(--mode-accent-soft);
+      color: var(--mode-accent);
+    }
+
+    /* شريط الملخص قبل إصدار التذكرة */
+    .route-preview-strip {
+      margin-top: 1.35rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .route-preview-strip strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .inline-sep {
+      color: var(--text-muted);
+      margin-inline: 0.4rem;
+    }
+
+    /* =====================================================================
+       8. الشاشة الثانية: بطاقة الصعود (Boarding Pass / تذكرة الرحلة)
+       ===================================================================== */
+    .ticket-stage {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .boarding-pass {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .bp-main {
+      padding: 2rem 2.2rem;
+      position: relative;
+    }
+
+    .bp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bp-airline {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .bp-airline-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--mode-accent-soft);
+      color: var(--mode-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bp-airline-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bp-ref {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    .bp-ref .mono {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--mode-accent);
+    }
+
+    /* مسار المغادرة والوصول الكبير على التذكرة */
+    .bp-route {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.8rem 0;
+    }
+
+    .bp-point-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .bp-code {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .bp-city {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .bp-point.is-dest {
+      text-align: left;
+    }
+
+    .bp-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 110px;
+      color: var(--mode-accent);
+    }
+
+    .bp-connector-line {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .bp-connector-line span {
+      flex: 1;
+      height: 1px;
+      border-top: 2px dashed var(--border-strong);
+    }
+
+    .bp-connector-duration {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* تفاصيل التذكرة المنظمة */
+    .bp-details {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.1rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bp-field-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .bp-field-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    /* الجزء الجانبي المثقب من التذكرة (Stub) */
+    .bp-stub {
+      position: relative;
+      padding: 2rem 1.5rem;
+      background: #131d31;
+      border-right: 2px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    /* الفتحات النصف دائرية للتمزيق على التذكرة */
+    .bp-stub::before,
+    .bp-stub::after {
+      content: '';
+      position: absolute;
+      right: -13px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-sky);
+      border: 1px solid var(--border-strong);
+      z-index: 2;
+    }
+
+    .bp-stub::before {
+      top: -13px;
+    }
+
+    .bp-stub::after {
+      bottom: -13px;
+    }
+
+    .stub-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .stub-eta {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stub-eta .mono {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--mode-accent);
+    }
+
+    .barcode {
+      height: 44px;
+      width: 100%;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(238, 242, 247, 0.78) 0px,
+          rgba(238, 242, 247, 0.78) 2px,
+          transparent 2px,
+          transparent 4px,
+          rgba(238, 242, 247, 0.78) 4px,
+          rgba(238, 242, 247, 0.78) 5px,
+          transparent 5px,
+          transparent 8px,
+          rgba(238, 242, 247, 0.78) 8px,
+          rgba(238, 242, 247, 0.78) 11px,
+          transparent 11px,
+          transparent 13px
+        );
+      opacity: 0.8;
+    }
+
+    .ticket-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 1.85rem;
+    }
+
+    .ticket-actions .btn-primary {
+      min-width: 220px;
+      min-height: 52px;
+      font-size: 1.02rem;
+    }
+
+    /* =====================================================================
+       9. الشاشة الثالثة: الرحلة والمؤقت التفاعلي (المشهد الواقعي + Glassmorphism)
+       ===================================================================== */
+    /* طبقة مشهد السماء/الطريق الممتدة خلف كامل الشاشة (تظهر فقط في شاشة الرحلة) */
+    .trip-scene-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 450ms ease, visibility 450ms ease;
+      background: #090e1a;
+    }
+
+    body.is-flight-active .trip-scene-backdrop {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .trip-scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* رفع طبقة المحتوى فوق المشهد الخلفي */
+    .topbar,
+    .app-container,
+    .footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* جعل الشريط العلوي والتذييل شفافين بزجاج خفيف أثناء الرحلة لإبراز السماء */
+    body.is-flight-active .topbar {
+      background: rgba(9, 14, 26, 0.36);
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+    }
+
+    body.is-flight-active .footer {
+      border-top-color: rgba(255, 255, 255, 0.12);
+      color: rgba(238, 242, 247, 0.72);
+    }
+
+    .flight-stage {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    /* منصة التحليق أو القيادة الواضحة أعلى بطاقة المؤقت */
+    .scene-hero-stage {
+      position: relative;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 20px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* --- مشهد الطائرة المحلقة بثبات مع اهتزاز خفيف --- */
+    .hero-plane-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: planeFloat 11s ease-in-out infinite;
+      will-change: transform;
+      filter: drop-shadow(0 18px 26px rgba(6, 12, 24, 0.36));
+    }
+
+    .hero-plane-svg {
+      width: min(310px, 78vw);
+      height: auto;
+      display: block;
+    }
+
+    /* أثر بخار المحرك الناعم خلف الطائرة (يمتد يميناً لأن الطائرة تتجه يساراً) */
+    .plane-contrail {
+      position: absolute;
+      left: calc(50% + 108px);
+      top: 56%;
+      width: clamp(90px, 22vw, 240px);
+      height: 3.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(1.8px);
+      opacity: 0.48;
+      transform-origin: left center;
+      animation: contrailPulse 6.5s ease-in-out infinite;
+    }
+
+    .plane-beacon {
+      animation: beaconBlink 5.5s ease-in-out infinite;
+    }
+
+    @keyframes planeFloat {
+      0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg);
+      }
+      35% {
+        transform: translate3d(-2px, -3.5px, 0) rotate(-0.35deg);
+      }
+      70% {
+        transform: translate3d(1.5px, 2.5px, 0) rotate(0.25deg);
+      }
+    }
+
+    @keyframes contrailPulse {
+      0%, 100% { opacity: 0.35; transform: scaleX(0.96); }
+      50% { opacity: 0.52; transform: scaleX(1.03); }
+    }
+
+    @keyframes beaconBlink {
+      0%, 82%, 100% { opacity: 0.12; }
+      88%, 93% { opacity: 0.65; }
+    }
+
+    /* --- مشهد السيارة على شريط طريق متحرك هادئ --- */
+    .hero-car-scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 18px;
+    }
+
+    .hero-car-wrap {
+      position: relative;
+      z-index: 2;
+      margin-bottom: -10px;
+      animation: carCruiseBob 5.2s ease-in-out infinite;
+      will-change: transform;
+      filter: drop-shadow(0 10px 18px rgba(4, 9, 18, 0.5));
+    }
+
+    .hero-car-svg {
+      width: min(255px, 68vw);
+      height: auto;
+      display: block;
+    }
+
+    /* شعاع المصابيح الأمامية يظهر تدريجياً عند الغروب والليل */
+    .car-headlight-beam {
+      position: absolute;
+      right: calc(100% - 14px);
+      bottom: 14px;
+      width: 190px;
+      height: 54px;
+      background: linear-gradient(270deg, rgba(255, 232, 168, 0.30) 0%, rgba(255, 224, 148, 0.09) 55%, rgba(255, 224, 148, 0) 100%);
+      clip-path: polygon(100% 42%, 100% 62%, 0% 100%, 0% 0%);
+      opacity: var(--night-lights, 0);
+      pointer-events: none;
+      transition: opacity 600ms ease;
+    }
+
+    .hero-car-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wheelSpin 3.8s linear infinite;
+    }
+
+    /* شريط الأسفلت الصغير أسفل السيارة بخطوط طريق متحركة من اليسار لليمين */
+    .hero-road-strip {
+      position: relative;
+      width: min(760px, 100%);
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(16, 24, 38, 0.88) 0%, rgba(9, 14, 24, 0.94) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .hero-road-dashes {
+      position: absolute;
+      top: 50%;
+      left: -80px;
+      right: -80px;
+      height: 3px;
+      transform: translateY(-50%);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(238, 242, 247, 0.44) 0px,
+        rgba(238, 242, 247, 0.44) 34px,
+        transparent 34px,
+        transparent 74px
+      );
+      animation: roadDashesScroll 4.4s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes carCruiseBob {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -1.2px, 0); }
+    }
+
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes roadDashesScroll {
+      from { transform: translate3d(0, -50%, 0); }
+      to { transform: translate3d(74px, -50%, 0); }
+    }
+
+    /* إيقاف جميع حركات المركبة عند الإيقاف المؤقت */
+    .flight-stage.is-paused .hero-plane-wrap,
+    .flight-stage.is-paused .plane-contrail,
+    .flight-stage.is-paused .plane-beacon,
+    .flight-stage.is-paused .hero-car-wrap,
+    .flight-stage.is-paused .hero-car-wheel,
+    .flight-stage.is-paused .hero-road-dashes {
+      animation-play-state: paused;
+    }
+
+    /* إخفاء المشهد غير المختار حسب وسيلة السفر */
+    .scene-hero-stage[data-scene="plane"] .hero-car-scene {
+      display: none;
+    }
+
+    .scene-hero-stage[data-scene="car"] .hero-plane-wrap {
+      display: none;
+    }
+
+    /* تسمية هادئة لطور السماء الحالي */
+    .sky-phase-note {
+      display: inline-block;
+      font-size: 0.84rem;
+      color: rgba(238, 242, 247, 0.82);
+      margin-top: 0.2rem;
+    }
+
+    /* بطاقة المؤقت والمعلومات بتصميم زجاجي شفاف (Glassmorphism) */
+    .flight-card {
+      background: rgba(9, 15, 29, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 1.9rem 2.25rem;
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      box-shadow:
+        0 26px 64px -24px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .flight-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .flight-subject {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .flight-meta-line {
+      margin-top: 0.3rem;
+      font-size: 0.92rem;
+      color: rgba(226, 234, 245, 0.86);
+    }
+
+    .flight-status-col {
+      text-align: left;
+    }
+
+    .flight-status-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--mode-accent);
+      padding-top: 0.25rem;
+    }
+
+    .flight-status-text.is-paused {
+      color: var(--accent-danger);
+    }
+
+    /* العداد التنازلي الرئيسي الواضح */
+    .timer-display {
+      text-align: center;
+      padding: 0.35rem 0 1rem;
+    }
+
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: clamp(3.4rem, 10vw, 5.75rem);
+      font-weight: 600;
+      line-height: 1.05;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .timer-sub {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      color: rgba(226, 234, 245, 0.88);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* خريطة المسار المتحركة بـ SVG داخل طبقة زجاجية غائرة */
+    .route-map-wrap {
+      margin: 0.9rem 0 1.35rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: rgba(6, 11, 22, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .route-map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* شريط التقدم الأفقي الداعم */
+    .progress-block {
+      margin-top: 0.25rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--mode-accent);
+      transition: width 250ms linear;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.55rem;
+      font-size: 0.84rem;
+      color: rgba(226, 234, 245, 0.86);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* أزرار التحكم بالرحلة */
+    .flight-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 1.6rem;
+    }
+
+    .flight-controls .btn {
+      min-width: 165px;
+    }
+
+    /* لوحة أجواء التركيز الصوتية بتصميم زجاجي متناسق */
+    .audio-panel {
+      background: rgba(9, 15, 29, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-lg);
+      padding: 1.3rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      backdrop-filter: blur(20px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow:
+        0 18px 40px -22px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .audio-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .audio-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .audio-desc {
+      font-size: 0.82rem;
+      color: rgba(210, 222, 238, 0.78);
+    }
+
+    .audio-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .audio-btn {
+      padding: 0.48rem 0.95rem;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(8, 13, 24, 0.48);
+      color: rgba(226, 234, 245, 0.88);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .audio-btn:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      color: var(--text-primary);
+    }
+
+    .audio-btn.is-active {
+      border-color: var(--mode-accent);
+      background: var(--mode-accent-soft);
+      color: var(--mode-accent);
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 170px;
+    }
+
+    .volume-control label {
+      font-size: 0.82rem;
+      color: rgba(226, 234, 245, 0.88);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .volume-slider {
+      width: 105px;
+      accent-color: var(--mode-accent);
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .scene-hero-stage {
+        height: 122px;
+      }
+
+      .flight-status-col {
+        text-align: right;
+      }
+
+      .car-headlight-beam {
+        width: 120px;
+      }
+    }
+
+    /* =====================================================================
+       10. الشاشة الرابعة: التهنئة والختم الجديد عند الوصول
+       ===================================================================== */
+    .arrival-card {
+      max-width: 680px;
+      margin: 0.5rem auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .arrival-stamp-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .arrival-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .arrival-text {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 48ch;
+      margin: 0 auto 1.6rem;
+    }
+
+    .arrival-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .arrival-stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .arrival-stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arrival-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    /* =====================================================================
+       11. الشاشة الخامسة: جواز السفر / سجل الرحلات
+       ===================================================================== */
+    .passport-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .stat-cell {
+      padding: 1.4rem 1.5rem;
+      border-left: 1px solid var(--border);
+    }
+
+    .stat-cell:last-child {
+      border-left: none;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .passport-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .passport-section-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* شبكة أختام جواز السفر */
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .passport-stamp {
+      position: relative;
+      padding: 1.1rem 1rem;
+      border-radius: 14px;
+      border: 2px dashed rgba(232, 184, 109, 0.55);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(232, 184, 109, 0.08), transparent 70%),
+        var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.3rem;
+      transform: rotate(var(--tilt, -1.2deg));
+      transition: transform var(--transition);
+    }
+
+    .passport-stamp:hover {
+      transform: rotate(0deg) translateY(-2px);
+    }
+
+    .passport-stamp.is-car {
+      border-color: rgba(61, 184, 168, 0.55);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(61, 184, 168, 0.08), transparent 70%),
+        var(--surface);
+    }
+
+    .stamp-code {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent-air);
+      letter-spacing: 0.06em;
+    }
+
+    .passport-stamp.is-car .stamp-code {
+      color: var(--accent-road);
+    }
+
+    .stamp-city {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stamp-subject {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stamp-footer {
+      margin-top: 0.4rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(35, 49, 76, 0.8);
+      width: 100%;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* جدول سجل الرحلات المكتملة */
+    .log-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      min-width: 640px;
+    }
+
+    .log-table th {
+      padding: 0.9rem 1.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-inset);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .log-table td {
+      padding: 0.95rem 1.25rem;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid rgba(35, 49, 76, 0.65);
+      vertical-align: middle;
+    }
+
+    .log-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .log-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .log-route-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mode-text-air {
+      color: var(--accent-air);
+      font-weight: 600;
+    }
+
+    .mode-text-car {
+      color: var(--accent-road);
+      font-weight: 600;
+    }
+
+    .icon-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .icon-action:hover {
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger);
+    }
+
+    /* حالة عدم وجود رحلات */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 3.25rem 1.5rem;
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      color: var(--text-muted);
+      margin: 0 auto 1rem;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 42ch;
+      margin: 0 auto 1.4rem;
+    }
+
+    .passport-footer-actions {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       12. النافذة المنبثقة للتأكيد (بديل أنيق لـ window.confirm)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 160ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-text {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       13. التذييل الهادئ
+       ===================================================================== */
+    .footer {
+      border-top: 1px solid rgba(35, 49, 76, 0.55);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       14. التجاوب مع الشاشات الصغيرة والتابلت
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .boarding-pass {
+        grid-template-columns: 1fr;
+      }
+
+      .bp-stub {
+        border-right: none;
+        border-top: 2px dashed var(--border-strong);
+      }
+
+      .bp-stub::before,
+      .bp-stub::after {
+        top: -13px;
+        bottom: auto;
+      }
+
+      .bp-stub::before {
+        right: -13px;
+      }
+
+      .bp-stub::after {
+        right: auto;
+        left: -13px;
+      }
+
+      .passport-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-cell:nth-child(2) {
+        border-left: none;
+      }
+
+      .stat-cell:nth-child(1),
+      .stat-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 0.75rem 1rem;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-top: 1px solid rgba(35, 49, 76, 0.6);
+        padding-top: 0.55rem;
+      }
+
+      .nav-btn {
+        font-size: 0.88rem;
+      }
+
+      .app-container {
+        padding: 1.5rem 1rem 2.75rem;
+      }
+
+      .panel,
+      .flight-card,
+      .bp-main,
+      .bp-stub,
+      .arrival-card {
+        padding: 1.35rem 1.2rem;
+      }
+
+      .destination-list,
+      .mode-switch {
+        grid-template-columns: 1fr;
+      }
+
+      .bp-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bp-route {
+        gap: 0.65rem;
+      }
+
+      .bp-connector {
+        min-width: 72px;
+      }
+
+      .arrival-summary {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      .audio-panel {
+        padding: 1.15rem 1.2rem;
+      }
+
+      .volume-control {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .volume-slider {
+        flex: 1;
+        max-width: 220px;
+      }
+    }
+
+    /* احترام إعداد تقليل الحركة لدى المستخدم */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body data-mode="plane">
+
+  <!-- خلفية السماء الليلية الهادئة (لباقي الشاشات) -->
+  <div class="night-sky" aria-hidden="true">
+    <div class="stars-layer"></div>
+  </div>
+
+  <!-- مشهد السماء والطريق المتحرك بـ Canvas (يعمل فقط داخل شاشة الرحلة) -->
+  <div class="trip-scene-backdrop" id="tripSceneBackdrop" aria-hidden="true">
+    <canvas id="tripSceneCanvas" class="trip-scene-canvas"></canvas>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#setup" class="brand" id="brandLink" aria-label="مسار - الصفحة الرئيسية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+        </svg>
+        <span>مسار</span>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-btn is-active" data-nav="setup">إعداد الرحلة</button>
+        <button type="button" class="nav-btn" data-nav="ticket" id="navTicketBtn" disabled>التذكرة</button>
+        <button type="button" class="nav-btn" data-nav="flight" id="navFlightBtn" disabled>الرحلة الجارية</button>
+        <button type="button" class="nav-btn" data-nav="passport">جواز السفر</button>
+      </nav>
+
+      <button type="button" class="topbar-action" id="quickAudioBtn" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path id="quickAudioWave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span id="quickAudioLabel">صوت الأجواء</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ===============================================================
+         الشاشة 1: إعداد الرحلة الدراسية
+         =============================================================== -->
+    <section id="view-setup" class="view is-active" aria-labelledby="setup-heading">
+      <div class="page-intro">
+        <h1 id="setup-heading">حوّل جلسة دراستك إلى رحلة تركيز هادئة</h1>
+        <p>اختر المادة الدراسية ووسيلة السفر والوجهة المناسبة من عمّان، وأصدر بطاقة الصعود لتبدأ وقتك المخصص بدون تشتت.</p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- العمود الأول: بيانات الطالب والمادة ووسيلة السفر -->
+        <div class="panel">
+          <h2 class="panel-title">بيانات الرحلة</h2>
+          <p class="panel-sub">أدخل اسم المادة التي تنوي إنجازها خلال هذه الرحلة.</p>
+
+          <form id="tripForm" class="form-stack" novalidate>
+            <div class="field">
+              <label for="studentName" class="field-label">
+                اسم الطالب <span class="field-hint">(اختياري)</span>
+              </label>
+              <input
+                type="text"
+                id="studentName"
+                class="input-control"
+                placeholder="مثلاً: أحمد أو سارة"
+                maxlength="40"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="field">
+              <label for="subjectName" class="field-label">المادة الدراسية</label>
+              <input
+                type="text"
+                id="subjectName"
+                class="input-control"
+                list="subjectSuggestions"
+                placeholder="مثلاً: كيمياء عضوية، برنسبل، برمجة"
+                maxlength="60"
+                required
+              />
+              <datalist id="subjectSuggestions">
+                <option value="كيمياء عضوية"></option>
+                <option value="برنسبل"></option>
+                <option value="برمجة"></option>
+                <option value="تفاضل وتكامل"></option>
+                <option value="فيزياء عامة"></option>
+                <option value="تشريح"></option>
+                <option value="هياكل بيانات"></option>
+                <option value="محاسبة مالية"></option>
+              </datalist>
+              <span id="subjectError" class="field-error" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <span class="field-label">وسيلة السفر</span>
+              <div class="mode-switch" role="group" aria-label="اختر وسيلة السفر">
+                <button type="button" class="mode-option" data-select-mode="plane" aria-pressed="true">
+                  <span class="mode-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <span class="mode-name">طائرة</span>
+                    <span class="mode-desc">رحلات جوية من عمّان</span>
+                  </span>
+                </button>
+
+                <button type="button" class="mode-option" data-select-mode="car" aria-pressed="false">
+                  <span class="mode-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                      <circle cx="7" cy="17" r="2"/>
+                      <path d="M9 17h6"/>
+                      <circle cx="17" cy="17" r="2"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <span class="mode-name">سيارة</span>
+                    <span class="mode-desc">رحلات برية داخل الأردن</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="divider" style="margin: 0.25rem 0;"></div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="issueTicketBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                <path d="M13 5v2"/>
+                <path d="M13 17v2"/>
+                <path d="M13 11v2"/>
+              </svg>
+              <span>إصدار التذكرة</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- العمود الثاني: اختيار الوجهة الجاهزة أو الرحلة المخصصة -->
+        <div class="panel">
+          <div class="destinations-header">
+            <div>
+              <h2 class="panel-title">الوجهة ومدة الدراسة</h2>
+              <p class="panel-sub" style="margin-bottom: 0.9rem;">الوجهات الجاهزة مبنية على أوقات سفر واقعية تقريبية من عمّان.</p>
+            </div>
+          </div>
+
+          <div class="segment-bar" role="tablist" aria-label="نوع الوجهة">
+            <button type="button" class="segment-btn is-active" id="tabPresetDest" role="tab" aria-selected="true">وجهات جاهزة</button>
+            <button type="button" class="segment-btn" id="tabCustomDest" role="tab" aria-selected="false">رحلة مخصصة</button>
+          </div>
+
+          <!-- قائمة الوجهات الجاهزة (يتم توليدها ديناميكياً بالجافاسكربت) -->
+          <div id="presetDestinationsPanel">
+            <div class="destination-list" id="destinationList" role="listbox" aria-label="قائمة الوجهات"></div>
+          </div>
+
+          <!-- نموذج الرحلة المخصصة -->
+          <div id="customTripPanel" class="custom-trip-box" hidden>
+            <div class="field">
+              <label for="customDestination" class="field-label">اسم الوجهة المخصصة</label>
+              <input
+                type="text"
+                id="customDestination"
+                class="input-control"
+                placeholder="مثلاً: الإسكندرية، السلط، طوكيو..."
+                maxlength="40"
+              />
+              <span id="customDestError" class="field-error" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label for="customOrigin" class="field-label">
+                نقطة الانطلاق <span class="field-hint">(افتراضياً عمّان)</span>
+              </label>
+              <input
+                type="text"
+                id="customOrigin"
+                class="input-control"
+                value="عمّان"
+                maxlength="30"
+              />
+            </div>
+
+            <div class="field">
+              <label for="customDuration" class="field-label">مدة الدراسة بالدقائق (من 1 إلى 480)</label>
+              <div class="presets-row" aria-label="مدد مقترحة">
+                <button type="button" class="preset-btn" data-preset-min="25">25 دقيقة</button>
+                <button type="button" class="preset-btn is-active" data-preset-min="45">45 دقيقة</button>
+                <button type="button" class="preset-btn" data-preset-min="60">60 دقيقة</button>
+                <button type="button" class="preset-btn" data-preset-min="90">90 دقيقة</button>
+              </div>
+              <input
+                type="number"
+                id="customDuration"
+                class="input-control tabular"
+                min="1"
+                max="480"
+                step="1"
+                value="45"
+              />
+              <span id="customDurError" class="field-error" role="alert"></span>
+            </div>
+          </div>
+
+          <!-- ملخص الوجهة المختارة -->
+          <div class="route-preview-strip" id="routePreviewStrip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         الشاشة 2: بطاقة الصعود (Boarding Pass / تذكرة الرحلة)
+         =============================================================== -->
+    <section id="view-ticket" class="view" aria-labelledby="ticket-heading">
+      <div class="page-intro" style="text-align: center; max-width: 680px; margin-inline: auto;">
+        <h1 id="ticket-heading">بطاقة الصعود جاهزة</h1>
+        <p>راجع تفاصيل رحلتك الدراسية ووقت الوصول المتوقع، ثم اضغط على بدء الرحلة للانطلاق.</p>
+      </div>
+
+      <div class="ticket-stage">
+        <article class="boarding-pass" aria-label="تذكرة الرحلة الدراسية">
+          <div class="bp-main">
+            <div class="bp-header">
+              <div class="bp-airline">
+                <span class="bp-airline-mark" id="bpModeIcon" aria-hidden="true"></span>
+                <div>
+                  <div class="bp-airline-name" id="bpCarrierTitle">رحلة مسار الجوية</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);" id="bpModeSubtitle">درجة التركيز الهادئ</div>
+                </div>
+              </div>
+              <div class="bp-ref">
+                <span>رقم الرحلة</span>
+                <span class="mono" id="bpFlightCode">MS-408</span>
+              </div>
+            </div>
+
+            <div class="bp-route">
+              <div class="bp-point">
+                <div class="bp-point-label">من</div>
+                <div class="bp-code" id="bpOriginCode">AMM</div>
+                <div class="bp-city" id="bpOriginCity">عمّان</div>
+              </div>
+
+              <div class="bp-connector" aria-hidden="true">
+                <div class="bp-connector-line">
+                  <span></span>
+                  <div id="bpConnectorIcon"></div>
+                  <span></span>
+                </div>
+                <div class="bp-connector-duration" id="bpDurationMid">3 ساعات</div>
+              </div>
+
+              <div class="bp-point is-dest">
+                <div class="bp-point-label">إلى</div>
+                <div class="bp-code" id="bpDestCode">DXB</div>
+                <div class="bp-city" id="bpDestCity">دبي</div>
+              </div>
+            </div>
+
+            <div class="bp-details">
+              <div>
+                <div class="bp-field-label">اسم المسافر</div>
+                <div class="bp-field-value" id="bpPassenger">مسافر مجتهد</div>
+              </div>
+              <div>
+                <div class="bp-field-label">المادة الدراسية</div>
+                <div class="bp-field-value" id="bpSubject">كيمياء عضوية</div>
+              </div>
+              <div>
+                <div class="bp-field-label">وسيلة السفر</div>
+                <div class="bp-field-value" id="bpModeText">طائرة</div>
+              </div>
+              <div>
+                <div class="bp-field-label">مدة الرحلة</div>
+                <div class="bp-field-value tabular" id="bpDurationText">3 ساعات</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- القسيمة الجانبية للتذكرة -->
+          <div class="bp-stub">
+            <div class="stub-grid">
+              <div>
+                <div class="bp-field-label">وقت المغادرة</div>
+                <div class="bp-field-value mono" id="bpDepartTime">--:--</div>
+              </div>
+              <div>
+                <div class="bp-field-label">التاريخ</div>
+                <div class="bp-field-value tabular" id="bpDateText">--</div>
+              </div>
+              <div class="stub-eta">
+                <div class="bp-field-label">وقت الوصول المتوقع</div>
+                <div class="mono" id="bpEtaTime">--:--</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="barcode" aria-hidden="true"></div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.45rem;" class="mono" id="bpBarcodeText">MS-408 · AMM-DXB</div>
+            </div>
+          </div>
+        </article>
+
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-primary" id="startTripBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>بدء الرحلة الآن</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="editTicketBtn">تعديل البيانات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         الشاشة 3: شاشة الرحلة والمؤقت التنازلي
+         =============================================================== -->
+    <section id="view-flight" class="view" aria-labelledby="flight-heading">
+      <div class="flight-stage" id="flightStage">
+        <!-- مشهد المركبة الواقعي أعلى بطاقة المؤقت (طائرة محلقة أو سيارة على طريق متحرك) -->
+        <div class="scene-hero-stage" id="sceneHeroStage" data-scene="plane" aria-hidden="true">
+          <!-- طائرة جانبية أنيقة تواجه اليسار مع اهتزاز تحليق خفيف وأثر بخار -->
+          <div class="hero-plane-wrap">
+            <div class="plane-contrail"></div>
+            <svg class="hero-plane-svg" viewBox="0 0 320 110" fill="none">
+              <defs>
+                <linearGradient id="fuselageGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="55%" stop-color="#e2e8f0" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+                <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+                <linearGradient id="tailGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e8b86d" />
+                  <stop offset="100%" stop-color="#b88437" />
+                </linearGradient>
+              </defs>
+              <!-- الجناح الخلفي البعيد -->
+              <path d="M168 54 L208 42 L222 44 L194 56 Z" fill="#64748b" opacity="0.85" />
+              <!-- الذيل العمودي الخلفي (يمين) -->
+              <path d="M242 51 L272 16 C275 13 280 14 282 18 L272 54 Z" fill="url(#tailGrad)" />
+              <!-- الموازن الأفقي الخلفي -->
+              <path d="M254 57 L294 50 C297 49.5 298 54 294 56 L260 63 Z" fill="#94a3b8" />
+              <!-- جسم الطائرة الرئيسي (المقدمة نحو اليسار) -->
+              <path d="M36 62 C36 53 60 47 92 47 L232 47 C252 47 268 51 278 57 C270 64 252 67 232 67 L84 67 C56 67 36 66 36 62 Z" fill="url(#fuselageGrad)" />
+              <!-- زجاج قمرة القيادة -->
+              <path d="M48 56 C52 51.5 61 50 70 50.5 L68 57.5 L49 57.5 Z" fill="#1e293b" />
+              <!-- خط زخرفي هادئ على جانب الطائرة -->
+              <path d="M62 60.5 L254 60.5" stroke="#e8b86d" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+              <!-- نوافذ المقصورة -->
+              <g fill="#fef3c7" opacity="0.9">
+                <rect x="86" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="97" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="108" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="119" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="130" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="141" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="152" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="163" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="174" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="185" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="196" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="207" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="218" y="53.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="229" y="53.5" width="4.5" height="4.5" rx="1.2" />
+              </g>
+              <!-- الجناح الأمامي القريب -->
+              <path d="M138 61 L202 82 C207 84 206 87 200 86 L154 71 L126 63 Z" fill="url(#wingGrad)" />
+              <!-- المحرك أسفل الجناح -->
+              <rect x="132" y="68" width="28" height="11" rx="5" fill="#475569" />
+              <rect x="130" y="69" width="5" height="9" rx="2" fill="#e2e8f0" />
+              <!-- وميض مصباح الملاحة الخفيف -->
+              <circle class="plane-beacon" cx="277" cy="16" r="3.2" fill="#fb7185" />
+            </svg>
+          </div>
+
+          <!-- سيارة أنيقة تسير على شريط طريق متحرك (تواجه اليسار) -->
+          <div class="hero-car-scene">
+            <div class="hero-car-wrap">
+              <div class="car-headlight-beam" id="carHeadlightBeam"></div>
+              <svg class="hero-car-svg" viewBox="0 0 260 96" fill="none">
+                <defs>
+                  <linearGradient id="carBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#53cbb9" />
+                    <stop offset="58%" stop-color="#2c9688" />
+                    <stop offset="100%" stop-color="#195c54" />
+                  </linearGradient>
+                  <linearGradient id="carGlassGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </linearGradient>
+                </defs>
+                <!-- ظل أسفل السيارة -->
+                <ellipse cx="130" cy="79" rx="108" ry="6" fill="rgba(0,0,0,0.45)" />
+                <!-- هيكل السيارة الانسيابي (المقدمة نحو اليسار) -->
+                <path d="M22 68 L22 57 C22 51 28 46 36 45 L72 41 L103 20 C110 16 121 15 135 15 L181 15 C195 15 208 21 221 39 L235 42 C241 44 244 49 244 55 L244 68 C244 71 241 73 237 73 L29 73 C25 73 22 71 22 68 Z" fill="url(#carBodyGrad)" />
+                <!-- الزجاج الأمامي والجانبي -->
+                <path d="M84 41 L109 23 C114 20 122 19 131 19 L142 19 L142 41 Z" fill="url(#carGlassGrad)" />
+                <path d="M148 19 L179 19 C190 19 199 24 208 41 L148 41 Z" fill="url(#carGlassGrad)" />
+                <!-- لمعة هادئة على جانب الهيكل -->
+                <path d="M38 52 L226 52" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-linecap="round" />
+                <!-- المصباح الأمامي الدافئ (يسار) -->
+                <path d="M22 51 L33 52 L31 59 L22 58 Z" fill="#fef3c7" />
+                <!-- المصباح الخلفي الأحمر (يمين) -->
+                <path d="M236 49 L244 50 L244 57 L237 56 Z" fill="#fb7185" />
+                <!-- العجلة الأمامية -->
+                <g class="hero-car-wheel">
+                  <circle cx="69" cy="70" r="16" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                  <circle cx="69" cy="70" r="8.5" fill="#cbd5e1" />
+                  <line x1="69" y1="62" x2="69" y2="78" stroke="#334155" stroke-width="2" />
+                  <line x1="61" y1="70" x2="77" y2="70" stroke="#334155" stroke-width="2" />
+                </g>
+                <!-- العجلة الخلفية -->
+                <g class="hero-car-wheel">
+                  <circle cx="195" cy="70" r="16" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                  <circle cx="195" cy="70" r="8.5" fill="#cbd5e1" />
+                  <line x1="195" y1="62" x2="195" y2="78" stroke="#334155" stroke-width="2" />
+                  <line x1="187" y1="70" x2="203" y2="70" stroke="#334155" stroke-width="2" />
+                </g>
+              </svg>
+            </div>
+            <div class="hero-road-strip">
+              <div class="hero-road-dashes"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flight-card">
+          <div class="flight-header">
+            <div>
+              <h1 class="flight-subject" id="flight-heading">المادة الدراسية</h1>
+              <div class="flight-meta-line" id="flightMetaLine">عمّان إلى دبي · طائرة · رقم الرحلة MS-408</div>
+            </div>
+            <div class="flight-status-col">
+              <div class="flight-status-text" id="flightStatusText">في الطريق · وضع التركيز</div>
+              <div class="sky-phase-note" id="skyPhaseText">فجر صافٍ</div>
+            </div>
+          </div>
+
+          <div class="timer-display">
+            <div class="timer-clock" id="timerClock" role="timer" aria-live="off">00:00</div>
+            <div class="timer-sub" id="timerEtaLine">الوصول المتوقع الساعة --:-- · أُنجز 0%</div>
+          </div>
+
+          <!-- خريطة المسار البصري المتحرك بـ SVG (من اليمين لليسار وفق القراءة العربية) -->
+          <div class="route-map-wrap" aria-label="المسار البصري لتقدم الرحلة">
+            <svg id="routeSvg" class="route-map-svg" viewBox="0 0 800 210" role="img" aria-label="رسم متحرك للمسار من نقطة الانطلاق إلى الوجهة">
+              <!-- خلفية خطوط شبكة خفيفة -->
+              <line x1="60" y1="162" x2="740" y2="162" stroke="#1b2842" stroke-width="1" />
+              <line x1="60" y1="92" x2="740" y2="92" stroke="#152138" stroke-width="1" stroke-dasharray="4 8" />
+
+              <!-- المسار الكامل الخلفي (يتغير بين مسار جوي مقوس وطريق بري متعرج) -->
+              <path id="routeTrackPath" d="M 690 156 Q 400 18 110 156" fill="none" stroke="#2a3b5c" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round" />
+
+              <!-- المسار المنجز باللون الفعال -->
+              <path id="routeProgressPath" d="M 690 156 Q 400 18 110 156" fill="none" stroke="#e8b86d" stroke-width="3.5" stroke-linecap="round" />
+
+              <!-- نقطة الانطلاق (يمين) -->
+              <circle cx="690" cy="156" r="7" fill="#090e1a" stroke="#e8b86d" stroke-width="3" id="routeStartDot" />
+              <text x="690" y="186" text-anchor="middle" fill="#eef2f7" font-size="14" font-weight="600" font-family="IBM Plex Sans Arabic, sans-serif" id="routeStartLabel">عمّان</text>
+
+              <!-- نقطة الوجهة (يسار) -->
+              <circle cx="110" cy="156" r="7" fill="#090e1a" stroke="#7f92ae" stroke-width="3" id="routeEndDot" />
+              <text x="110" y="186" text-anchor="middle" fill="#b0bfd4" font-size="14" font-weight="600" font-family="IBM Plex Sans Arabic, sans-serif" id="routeEndLabel">دبي</text>
+
+              <!-- الأيقونة المتحركة (طائرة أو سيارة) -->
+              <g id="routeMover" transform="translate(690, 156)">
+                <circle r="20" fill="rgba(232, 184, 109, 0.14)" id="moverHalo" />
+                <g id="moverIcon"></g>
+              </g>
+            </svg>
+
+            <div class="progress-block">
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-labels">
+                <span id="elapsedLabel">المنقضي: 0 د</span>
+                <span id="percentLabel">0%</span>
+                <span id="remainingLabel">المتبقي: 0 د</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flight-controls">
+            <button type="button" class="btn btn-primary" id="pauseResumeBtn">
+              <svg id="pauseResumeIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+              </svg>
+              <span id="pauseResumeText">إيقاف مؤقت</span>
+            </button>
+
+            <button type="button" class="btn btn-danger" id="endEarlyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              </svg>
+              <span>إنهاء الرحلة مبكراً</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- لوحة صوت الضوضاء البيضاء المولّدة برمجياً بـ Web Audio API -->
+        <div class="audio-panel" aria-label="أجواء التركيز الصوتية">
+          <div class="audio-info">
+            <span class="audio-title">أجواء التركيز الصوتية</span>
+            <span class="audio-desc">أصوات هادئة تُولّد مباشرة داخل المتصفح دون الحاجة لإنترنت.</span>
+          </div>
+
+          <div class="audio-buttons" role="group" aria-label="اختر صوت الأجواء">
+            <button type="button" class="audio-btn is-active" data-sound="off">إيقاف</button>
+            <button type="button" class="audio-btn" data-sound="cabin">مقصورة الطائرة</button>
+            <button type="button" class="audio-btn" data-sound="rain">مطر هادئ</button>
+            <button type="button" class="audio-btn" data-sound="breeze">نسيم ليلي</button>
+          </div>
+
+          <div class="volume-control">
+            <label for="volumeSlider" id="volumeLabel">الصوت: 40%</label>
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="40" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         الشاشة 4: التهنئة بالوصول وإضافة الختم الجديد
+         =============================================================== -->
+    <section id="view-arrival" class="view" aria-labelledby="arrival-heading">
+      <div class="arrival-card">
+        <div class="arrival-stamp-wrap" id="arrivalStampPreview" aria-hidden="true"></div>
+        <h1 class="arrival-title" id="arrival-heading">الحمد لله على السلامة، وصلت بنجاح</h1>
+        <p class="arrival-text" id="arrivalSubtitle">أنهيت جلسة التركيز كاملةً وأُضيف ختم جديد إلى جواز سفرك الدراسي.</p>
+
+        <div class="arrival-summary">
+          <div>
+            <div class="arrival-stat-label">المادة</div>
+            <div class="arrival-stat-val" id="arrivalSubject">-</div>
+          </div>
+          <div>
+            <div class="arrival-stat-label">الرحلة</div>
+            <div class="arrival-stat-val" id="arrivalRoute">-</div>
+          </div>
+          <div>
+            <div class="arrival-stat-label">مدة التركيز</div>
+            <div class="arrival-stat-val" id="arrivalDuration">-</div>
+          </div>
+        </div>
+
+        <div class="arrival-actions">
+          <button type="button" class="btn btn-primary" id="viewPassportAfterBtn">عرض جواز السفر</button>
+          <button type="button" class="btn btn-secondary" id="newTripAfterBtn">التخطيط لرحلة جديدة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         الشاشة 5: جواز السفر / سجل الرحلات
+         =============================================================== -->
+    <section id="view-passport" class="view" aria-labelledby="passport-heading">
+      <div class="page-intro">
+        <h1 id="passport-heading">جواز السفر الدراسي</h1>
+        <p>جميع رحلاتك المكتملة وأختام الوصول محفوظة محلياً داخل متصفحك وتبقى متاحة في كل زيارة.</p>
+      </div>
+
+      <!-- ملخص إحصاءات الدراسة -->
+      <div class="passport-stats" aria-label="ملخص إنجازاتك الدراسية">
+        <div class="stat-cell">
+          <div class="stat-label">مجموع ساعات الدراسة</div>
+          <div class="stat-value" id="statTotalHours">0 د</div>
+          <div class="stat-sub" id="statTotalMinutesSub">0 دقيقة مكتملة</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">الرحلات المكتملة</div>
+          <div class="stat-value" id="statTripCount">0</div>
+          <div class="stat-sub" id="statSplitSub">0 جوية · 0 برية</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">الوجهات المزارة</div>
+          <div class="stat-value" id="statUniqueDest">0</div>
+          <div class="stat-sub">مدن ومحطات مختلفة</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">أطول رحلة منجزة</div>
+          <div class="stat-value" id="statLongest">0 د</div>
+          <div class="stat-sub" id="statLongestDest">بانتظار رحلتك الأولى</div>
+        </div>
+      </div>
+
+      <div class="passport-toolbar">
+        <h2 class="passport-section-title">أختام الوصول</h2>
+        <div class="segment-bar" style="margin-bottom: 0;" role="tablist" aria-label="تصفية الرحلات">
+          <button type="button" class="segment-btn is-active" data-filter="all">الكل</button>
+          <button type="button" class="segment-btn" data-filter="plane">طائرة</button>
+          <button type="button" class="segment-btn" data-filter="car">سيارة</button>
+        </div>
+      </div>
+
+      <div id="passportContent"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    مسار — تطبيق تركيز دراسي يعمل بالكامل داخل المتصفح مع حفظ محلي آمن للرحلات.
+  </footer>
+
+  <!-- نافذة تأكيد داخلية أنيقة (بدون window.confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+    <div class="modal-box">
+      <h2 class="modal-title" id="modalTitle">تأكيد الإجراء</h2>
+      <p class="modal-text" id="modalMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">العودة</button>
+        <button type="button" class="btn btn-danger" id="modalConfirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار صغير مؤقت -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =================================================================
+         1. البيانات الثابتة للوجهات الحقيقية من عمّان وإليها
+         ================================================================= */
+      const STORAGE_KEY = 'masar_study_trips_v1';
+      const STUDENT_KEY = 'masar_student_name_v1';
+
+      const DESTINATIONS = {
+        car: [
+          { id: 'tafilah', origin: 'عمّان', originCode: 'AMM', city: 'الطفيلة', code: 'TFL', minutes: 150, note: 'الطريق الصحراوي جنوباً' },
+          { id: 'irbid', origin: 'عمّان', originCode: 'AMM', city: 'إربد', code: 'IRB', minutes: 75, note: 'رحلة شمال الأردن' },
+          { id: 'aqaba', origin: 'عمّان', originCode: 'AMM', city: 'العقبة', code: 'AQJ', minutes: 240, note: 'إلى ساحل البحر الأحمر' },
+          { id: 'deadsea', origin: 'عمّان', originCode: 'AMM', city: 'البحر الميت', code: 'DDM', minutes: 55, note: 'نزولاً إلى أخفض نقطة' },
+          { id: 'jerash', origin: 'عمّان', originCode: 'AMM', city: 'جرش', code: 'JER', minutes: 45, note: 'بين التلال الخضراء' }
+        ],
+        plane: [
+          { id: 'cairo', origin: 'عمّان', originCode: 'AMM', city: 'القاهرة', code: 'CAI', minutes: 80, note: 'رحلة إقليمية قصيرة' },
+          { id: 'dubai', origin: 'عمّان', originCode: 'AMM', city: 'دبي', code: 'DXB', minutes: 180, note: 'عبور فوق الخليج العربي' },
+          { id: 'istanbul', origin: 'عمّان', originCode: 'AMM', city: 'إسطنبول', code: 'IST', minutes: 135, note: 'إلى مضيق البوسفور' },
+          { id: 'rome', origin: 'عمّان', originCode: 'AMM', city: 'روما', code: 'FCO', minutes: 210, note: 'فوق البحر الأبيض المتوسط' },
+          { id: 'paris', origin: 'عمّان', originCode: 'AMM', city: 'باريس', code: 'CDG', minutes: 285, note: 'رحلة طويلة للتركيز العميق' }
+        ]
+      };
+
+      /* مسارات SVG (تبدأ من اليمين x=690 وتتجه نحو اليسار x=110 لتوافق RTL) */
+      const ROUTE_PATHS = {
+        plane: 'M 690 156 Q 400 18 110 156',
+        car: 'M 690 152 C 590 152, 540 94, 445 126 C 350 158, 255 96, 110 152'
+      };
+
+      /* أيقونات SVG بسيطة للمواصلات */
+      const ICONS = {
+        plane: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+        car: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
+        /* طائرة من منظور علوي تشير نحو اليمين (+X) لسهولة تدويرها باتجاه مماس المنحنى */
+        planeMover: '<path d="M 14 0 L 2 3.2 L -5 12 L -8.5 12 L -4 3.2 L -10 2.2 L -12.5 6 L -15 6 L -13.5 0 L -15 -6 L -12.5 -6 L -10 -2.2 L -4 -3.2 L -8.5 -12 L -5 -12 L 2 -3.2 Z" fill="#e8b86d" />',
+        /* سيارة جانبية تتجه نحو اليمين (+X) ويتم عكسها أفقياً لتتحرك لليسار دون أن تنقلب */
+        carMover: '<g transform="scale(0.95)"><path d="M -14 2 L -14 -3 L -8 -4 L -4 -10 L 6 -10 L 10 -4 L 15 -2 L 15 3 L -14 3 Z" fill="#3db8a8"/><rect x="-3" y="-8" width="7" height="3.5" rx="0.8" fill="#090e1a"/><circle cx="-8" cy="4" r="3" fill="#090e1a" stroke="#eef2f7" stroke-width="1.5"/><circle cx="8" cy="4" r="3" fill="#090e1a" stroke="#eef2f7" stroke-width="1.5"/></g>'
+      };
+
+      /* =================================================================
+         2. إدارة حالة التطبيق والتخزين المحلي (localStorage)
+         ================================================================= */
+      const state = {
+        mode: 'plane',
+        destType: 'preset', // 'preset' أو 'custom'
+        selectedDestId: DESTINATIONS.plane[1].id, // دبي افتراضياً
+        currentTicket: null,
+        activeTrip: null,   // بيانات الرحلة أثناء تشغيل المؤقت
+        lastArrival: null,  // آخر رحلة وصلت للعرض في شاشة التهنئة
+        passportFilter: 'all',
+        trips: loadTrips(),
+        soundMode: 'off',
+        volume: 0.4,
+        timerInterval: null,
+        modalAction: null,
+        toastTimeout: null
+      };
+
+      function loadTrips() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveTrips() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.trips));
+        } catch (err) {
+          showToast('تعذر حفظ السجل محلياً في هذا المتصفح.');
+        }
+      }
+
+      function loadStudentName() {
+        try {
+          return localStorage.getItem(STUDENT_KEY) || '';
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function saveStudentName(name) {
+        try {
+          localStorage.setItem(STUDENT_KEY, name);
+        } catch (err) {
+          /* تجاهل الخطأ في وضع التصفح الخاص */
+        }
+      }
+
+      /* =================================================================
+         3. عناصر الواجهة المرجعية (DOM Elements)
+         ================================================================= */
+      const el = {
+        views: {
+          setup: document.getElementById('view-setup'),
+          ticket: document.getElementById('view-ticket'),
+          flight: document.getElementById('view-flight'),
+          arrival: document.getElementById('view-arrival'),
+          passport: document.getElementById('view-passport')
+        },
+        navBtns: document.querySelectorAll('[data-nav]'),
+        navTicketBtn: document.getElementById('navTicketBtn'),
+        navFlightBtn: document.getElementById('navFlightBtn'),
+        brandLink: document.getElementById('brandLink'),
+        quickAudioBtn: document.getElementById('quickAudioBtn'),
+        quickAudioLabel: document.getElementById('quickAudioLabel'),
+
+        tripForm: document.getElementById('tripForm'),
+        studentName: document.getElementById('studentName'),
+        subjectName: document.getElementById('subjectName'),
+        subjectError: document.getElementById('subjectError'),
+        modeButtons: document.querySelectorAll('[data-select-mode]'),
+        tabPresetDest: document.getElementById('tabPresetDest'),
+        tabCustomDest: document.getElementById('tabCustomDest'),
+        presetDestinationsPanel: document.getElementById('presetDestinationsPanel'),
+        customTripPanel: document.getElementById('customTripPanel'),
+        destinationList: document.getElementById('destinationList'),
+        customDestination: document.getElementById('customDestination'),
+        customOrigin: document.getElementById('customOrigin'),
+        customDuration: document.getElementById('customDuration'),
+        customDestError: document.getElementById('customDestError'),
+        customDurError: document.getElementById('customDurError'),
+        presetMinButtons: document.querySelectorAll('[data-preset-min]'),
+        routePreviewStrip: document.getElementById('routePreviewStrip'),
+
+        bpModeIcon: document.getElementById('bpModeIcon'),
+        bpCarrierTitle: document.getElementById('bpCarrierTitle'),
+        bpModeSubtitle: document.getElementById('bpModeSubtitle'),
+        bpFlightCode: document.getElementById('bpFlightCode'),
+        bpOriginCode: document.getElementById('bpOriginCode'),
+        bpOriginCity: document.getElementById('bpOriginCity'),
+        bpDestCode: document.getElementById('bpDestCode'),
+        bpDestCity: document.getElementById('bpDestCity'),
+        bpConnectorIcon: document.getElementById('bpConnectorIcon'),
+        bpDurationMid: document.getElementById('bpDurationMid'),
+        bpPassenger: document.getElementById('bpPassenger'),
+        bpSubject: document.getElementById('bpSubject'),
+        bpModeText: document.getElementById('bpModeText'),
+        bpDurationText: document.getElementById('bpDurationText'),
+        bpDepartTime: document.getElementById('bpDepartTime'),
+        bpDateText: document.getElementById('bpDateText'),
+        bpEtaTime: document.getElementById('bpEtaTime'),
+        bpBarcodeText: document.getElementById('bpBarcodeText'),
+        startTripBtn: document.getElementById('startTripBtn'),
+        editTicketBtn: document.getElementById('editTicketBtn'),
+
+        flightHeading: document.getElementById('flight-heading'),
+        flightMetaLine: document.getElementById('flightMetaLine'),
+        tripSceneBackdrop: document.getElementById('tripSceneBackdrop'),
+        tripSceneCanvas: document.getElementById('tripSceneCanvas'),
+        flightStage: document.getElementById('flightStage'),
+        sceneHeroStage: document.getElementById('sceneHeroStage'),
+        skyPhaseText: document.getElementById('skyPhaseText'),
+        carHeadlightBeam: document.getElementById('carHeadlightBeam'),
+        flightStatusText: document.getElementById('flightStatusText'),
+        timerClock: document.getElementById('timerClock'),
+        timerEtaLine: document.getElementById('timerEtaLine'),
+        routeTrackPath: document.getElementById('routeTrackPath'),
+        routeProgressPath: document.getElementById('routeProgressPath'),
+        routeStartDot: document.getElementById('routeStartDot'),
+        routeEndDot: document.getElementById('routeEndDot'),
+        routeStartLabel: document.getElementById('routeStartLabel'),
+        routeEndLabel: document.getElementById('routeEndLabel'),
+        routeMover: document.getElementById('routeMover'),
+        moverHalo: document.getElementById('moverHalo'),
+        moverIcon: document.getElementById('moverIcon'),
+        progressFill: document.getElementById('progressFill'),
+        elapsedLabel: document.getElementById('elapsedLabel'),
+        percentLabel: document.getElementById('percentLabel'),
+        remainingLabel: document.getElementById('remainingLabel'),
+        pauseResumeBtn: document.getElementById('pauseResumeBtn'),
+        pauseResumeIcon: document.getElementById('pauseResumeIcon'),
+        pauseResumeText: document.getElementById('pauseResumeText'),
+        endEarlyBtn: document.getElementById('endEarlyBtn'),
+
+        audioBtns: document.querySelectorAll('[data-sound]'),
+        volumeSlider: document.getElementById('volumeSlider'),
+        volumeLabel: document.getElementById('volumeLabel'),
+
+        arrivalStampPreview: document.getElementById('arrivalStampPreview'),
+        arrivalSubtitle: document.getElementById('arrivalSubtitle'),
+        arrivalSubject: document.getElementById('arrivalSubject'),
+        arrivalRoute: document.getElementById('arrivalRoute'),
+        arrivalDuration: document.getElementById('arrivalDuration'),
+        viewPassportAfterBtn: document.getElementById('viewPassportAfterBtn'),
+        newTripAfterBtn: document.getElementById('newTripAfterBtn'),
+
+        statTotalHours: document.getElementById('statTotalHours'),
+        statTotalMinutesSub: document.getElementById('statTotalMinutesSub'),
+        statTripCount: document.getElementById('statTripCount'),
+        statSplitSub: document.getElementById('statSplitSub'),
+        statUniqueDest: document.getElementById('statUniqueDest'),
+        statLongest: document.getElementById('statLongest'),
+        statLongestDest: document.getElementById('statLongestDest'),
+        filterBtns: document.querySelectorAll('[data-filter]'),
+        passportContent: document.getElementById('passportContent'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalMessage: document.getElementById('modalMessage'),
+        modalCancelBtn: document.getElementById('modalCancelBtn'),
+        modalConfirmBtn: document.getElementById('modalConfirmBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =================================================================
+         4. دوال مساعدة آمنة (تنسيق الوقت، التاريخ، الرموز، ومنع XSS)
+         ================================================================= */
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDuration(minutes) {
+        const total = Math.max(0, Math.round(minutes));
+        const hrs = Math.floor(total / 60);
+        const mins = total % 60;
+        if (hrs === 0) return mins + ' دقيقة';
+        if (mins === 0) {
+          if (hrs === 1) return 'ساعة واحدة';
+          if (hrs === 2) return 'ساعتان';
+          return hrs + ' ساعات';
+        }
+        const hrLabel = hrs === 1 ? 'ساعة' : hrs === 2 ? 'ساعتان' : hrs + ' ساعات';
+        return hrLabel + ' و' + mins + ' د';
+      }
+
+      function formatShortDuration(minutes) {
+        const total = Math.max(0, Math.round(minutes));
+        const hrs = Math.floor(total / 60);
+        const mins = total % 60;
+        if (hrs === 0) return total + ' د';
+        if (mins === 0) return hrs + ' س';
+        return hrs + ' س ' + mins + ' د';
+      }
+
+      function formatClock(totalSeconds) {
+        const safe = Math.max(0, Math.ceil(totalSeconds));
+        const hrs = Math.floor(safe / 3600);
+        const mins = Math.floor((safe % 3600) / 60);
+        const secs = safe % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return hrs > 0 ? pad(hrs) + ':' + pad(mins) + ':' + pad(secs) : pad(mins) + ':' + pad(secs);
+      }
+
+      function formatTimeHHMM(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return pad(date.getHours()) + ':' + pad(date.getMinutes());
+      }
+
+      function formatArabicDate(date) {
+        try {
+          return new Intl.DateTimeFormat('ar-JO', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }).format(date);
+        } catch (err) {
+          return date.toLocaleDateString();
+        }
+      }
+
+      function makeTicketCode(mode) {
+        const prefix = mode === 'plane' ? 'MS' : 'RD';
+        const num = Math.floor(100 + Math.random() * 899);
+        return prefix + '-' + num;
+      }
+
+      function makeCustomCode(city) {
+        const clean = city.trim();
+        if (!clean) return 'CUS';
+        /* اشتقاق رمز أنيق من اسم الوجهة المخصصة إن كان إنجليزياً أو رمز افتراضي */
+        const latin = clean.toUpperCase().replace(/[^A-Z]/g, '');
+        if (latin.length >= 3) return latin.slice(0, 3);
+        const hash = Array.from(clean).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const pool = ['TRP', 'FOC', 'SKY', 'WAY', 'DST', 'STD'];
+        return pool[hash % pool.length];
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add('is-visible');
+        clearTimeout(state.toastTimeout);
+        state.toastTimeout = setTimeout(() => {
+          el.toast.classList.remove('is-visible');
+        }, 3000);
+      }
+
+      /* =================================================================
+         5. محرك الصوت البرمجي (Web Audio API بدون ملفات صوتية خارجية)
+         ================================================================= */
+      const audioEngine = {
+        ctx: null,
+        masterGain: null,
+        activeNodes: [],
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = state.volume * 0.35;
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        stop() {
+          this.activeNodes.forEach((node) => {
+            try {
+              if (typeof node.stop === 'function') node.stop();
+              node.disconnect();
+            } catch (err) {
+              /* تجاهل إن كان العقدة قد توقفت بالفعل */
+            }
+          });
+          this.activeNodes = [];
+        },
+
+        createNoiseBuffer(ctx, type) {
+          const bufferSize = ctx.sampleRate * 3;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          if (type === 'brown') {
+            let lastOut = 0;
+            for (let i = 0; i < bufferSize; i++) {
+              const white = Math.random() * 2 - 1;
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.0;
+            }
+          } else {
+            /* ضوضاء وردية ناعمة تشبه المطر والنسيم */
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
+              b6 = white * 0.115926;
+            }
+          }
+          return buffer;
+        },
+
+        play(mode) {
+          this.stop();
+          state.soundMode = mode;
+          updateAudioUI();
+
+          if (mode === 'off') return;
+          const ctx = this.ensureContext();
+          if (!ctx) {
+            showToast('متصفحك لا يدعم توليد الصوت البرمجي.');
+            state.soundMode = 'off';
+            updateAudioUI();
+            return;
+          }
+
+          if (mode === 'cabin') {
+            /* صوت مقصورة الطائرة: ضوضاء بنية منخفضة + طنين محرك ناعم جداً */
+            const src = ctx.createBufferSource();
+            src.buffer = this.createNoiseBuffer(ctx, 'brown');
+            src.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 320;
+
+            const hum = ctx.createOscillator();
+            hum.type = 'sine';
+            hum.frequency.value = 68;
+            const humGain = ctx.createGain();
+            humGain.gain.value = 0.09;
+
+            src.connect(filter);
+            filter.connect(this.masterGain);
+            hum.connect(humGain);
+            humGain.connect(this.masterGain);
+
+            src.start();
+            hum.start();
+            this.activeNodes.push(src, filter, hum, humGain);
+          } else if (mode === 'rain') {
+            /* صوت مطر هادئ: ضوضاء وردية بفلتر تمرير نطاق مع تموج طبيعي لطيف */
+            const src = ctx.createBufferSource();
+            src.buffer = this.createNoiseBuffer(ctx, 'pink');
+            src.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 950;
+            filter.Q.value = 0.65;
+
+            const lfo = ctx.createOscillator();
+            lfo.frequency.value = 0.16;
+            const lfoGain = ctx.createGain();
+            lfoGain.gain.value = 180;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+
+            src.connect(filter);
+            filter.connect(this.masterGain);
+            src.start();
+            lfo.start();
+            this.activeNodes.push(src, filter, lfo, lfoGain);
+          } else if (mode === 'breeze') {
+            /* صوت نسيم ليلي ناعم */
+            const src = ctx.createBufferSource();
+            src.buffer = this.createNoiseBuffer(ctx, 'pink');
+            src.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 480;
+
+            const lfo = ctx.createOscillator();
+            lfo.frequency.value = 0.12;
+            const lfoGain = ctx.createGain();
+            lfoGain.gain.value = 140;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+
+            src.connect(filter);
+            filter.connect(this.masterGain);
+            src.start();
+            lfo.start();
+            this.activeNodes.push(src, filter, lfo, lfoGain);
+          }
+        },
+
+        setVolume(percent) {
+          state.volume = Math.max(0, Math.min(1, percent / 100));
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(state.volume * 0.35, this.ctx.currentTime, 0.04);
+          }
+          el.volumeLabel.textContent = 'الصوت: ' + percent + '%';
+        },
+
+        playArrivalChime() {
+          /* نغمة وصول لطيفة عند انتهاء المؤقت بنجاح */
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99]; // وتر هادئ C5 - E5 - G5
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const start = now + idx * 0.18;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.14, start + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 1.15);
+          });
+        }
+      };
+
+      function updateAudioUI() {
+        el.audioBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.sound === state.soundMode);
+        });
+        const isOn = state.soundMode !== 'off';
+        el.quickAudioBtn.classList.toggle('is-sound-on', isOn);
+        el.quickAudioBtn.setAttribute('aria-pressed', String(isOn));
+        const names = { off: 'صوت الأجواء', cabin: 'المقصورة', rain: 'المطر', breeze: 'النسيم' };
+        el.quickAudioLabel.textContent = names[state.soundMode] || 'صوت الأجواء';
+      }
+
+      /* =================================================================
+         6. التنقل بين الشاشات
+         ================================================================= */
+      function showView(viewName) {
+        Object.keys(el.views).forEach((key) => {
+          el.views[key].classList.toggle('is-active', key === viewName);
+        });
+        el.navBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.nav === viewName);
+        });
+        el.navTicketBtn.disabled = !state.currentTicket;
+        el.navFlightBtn.disabled = !state.activeTrip;
+
+        if (viewName === 'passport') {
+          renderPassport();
+        }
+        const isFlightView = viewName === 'flight' && Boolean(state.activeTrip);
+        document.body.classList.toggle('is-flight-active', isFlightView);
+        if (isFlightView) {
+          const trip = state.activeTrip;
+          const elapsed = Math.max(0, trip.totalMs - trip.remainingMs);
+          skyScene.setProgress(trip.totalMs > 0 ? elapsed / trip.totalMs : 0, trip.mode);
+          skyScene.setPaused(trip.paused);
+          skyScene.start();
+        } else {
+          skyScene.stop();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* =================================================================
+         7. منطق إعداد الرحلة الدراسية
+         ================================================================= */
+      function setTravelMode(mode) {
+        state.mode = mode;
+        document.body.dataset.mode = mode;
+        el.modeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.selectMode === mode));
+        });
+
+        /* اختيار أول وجهة مناسبة عند التبديل إن لم تكن الحالية ضمن نفس القائمة */
+        const list = DESTINATIONS[mode];
+        if (!list.some((d) => d.id === state.selectedDestId)) {
+          state.selectedDestId = mode === 'plane' ? list[1].id : list[0].id;
+        }
+        renderDestinations();
+        updateRoutePreviewStrip();
+      }
+
+      function setDestType(type) {
+        state.destType = type;
+        const isPreset = type === 'preset';
+        el.tabPresetDest.classList.toggle('is-active', isPreset);
+        el.tabPresetDest.setAttribute('aria-selected', String(isPreset));
+        el.tabCustomDest.classList.toggle('is-active', !isPreset);
+        el.tabCustomDest.setAttribute('aria-selected', String(!isPreset));
+        el.presetDestinationsPanel.hidden = !isPreset;
+        el.customTripPanel.hidden = isPreset;
+        updateRoutePreviewStrip();
+      }
+
+      function renderDestinations() {
+        const list = DESTINATIONS[state.mode];
+        el.destinationList.innerHTML = list.map((dest) => {
+          const selected = dest.id === state.selectedDestId;
+          return (
+            '<button type="button" class="dest-card ' + (selected ? 'is-selected' : '') + '" data-dest-id="' + dest.id + '" role="option" aria-selected="' + selected + '">' +
+              '<div class="dest-top">' +
+                '<div>' +
+                  '<div class="dest-city">' + escapeHtml(dest.city) + '</div>' +
+                  '<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">' + escapeHtml(dest.note) + '</div>' +
+                '</div>' +
+                '<span class="dest-code">' + dest.code + '</span>' +
+              '</div>' +
+              '<div class="dest-meta">' +
+                '<span>' + escapeHtml(dest.origin) + ' ← ' + escapeHtml(dest.city) + '</span>' +
+                '<span class="dest-duration">' + formatDuration(dest.minutes) + '</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        el.destinationList.querySelectorAll('[data-dest-id]').forEach((card) => {
+          card.addEventListener('click', () => {
+            state.selectedDestId = card.dataset.destId;
+            renderDestinations();
+            updateRoutePreviewStrip();
+          });
+        });
+      }
+
+      function getSelectedTripPlan() {
+        if (state.destType === 'preset') {
+          const found = DESTINATIONS[state.mode].find((d) => d.id === state.selectedDestId) || DESTINATIONS[state.mode][0];
+          return {
+            origin: found.origin,
+            originCode: found.originCode,
+            city: found.city,
+            code: found.code,
+            minutes: found.minutes,
+            isCustom: false
+          };
+        }
+        const origin = (el.customOrigin.value.trim() || 'عمّان');
+        const city = el.customDestination.value.trim() || 'وجهة مخصصة';
+        const mins = Math.max(1, Math.min(480, parseInt(el.customDuration.value, 10) || 45));
+        return {
+          origin: origin,
+          originCode: origin === 'عمّان' || origin === 'عمان' ? 'AMM' : makeCustomCode(origin),
+          city: city,
+          code: makeCustomCode(city),
+          minutes: mins,
+          isCustom: true
+        };
+      }
+
+      function updateRoutePreviewStrip() {
+        const plan = getSelectedTripPlan();
+        const modeLabel = state.mode === 'plane' ? 'طائرة' : 'سيارة';
+        const eta = new Date(Date.now() + plan.minutes * 60000);
+        el.routePreviewStrip.innerHTML =
+          '<div><strong>' + escapeHtml(plan.origin) + '</strong> ← <strong>' + escapeHtml(plan.city) + '</strong>' +
+          '<span class="inline-sep">·</span>' + modeLabel +
+          '<span class="inline-sep">·</span>' + formatDuration(plan.minutes) + '</div>' +
+          '<div class="tabular">الوصول المتوقع: <strong class="mono">' + formatTimeHHMM(eta) + '</strong></div>';
+      }
+
+      /* التحقق من النموذج وإصدار التذكرة */
+      function handleIssueTicket(e) {
+        e.preventDefault();
+        let valid = true;
+
+        const subject = el.subjectName.value.trim();
+        if (!subject) {
+          el.subjectError.textContent = 'يرجى كتابة اسم المادة الدراسية قبل إصدار التذكرة.';
+          el.subjectName.classList.add('is-invalid');
+          el.subjectName.focus();
+          valid = false;
+        } else {
+          el.subjectError.textContent = '';
+          el.subjectName.classList.remove('is-invalid');
+        }
+
+        if (state.destType === 'custom') {
+          const customCity = el.customDestination.value.trim();
+          const customMins = parseInt(el.customDuration.value, 10);
+          if (!customCity) {
+            el.customDestError.textContent = 'يرجى كتابة اسم الوجهة للرحلة المخصصة.';
+            el.customDestination.classList.add('is-invalid');
+            if (valid) el.customDestination.focus();
+            valid = false;
+          } else {
+            el.customDestError.textContent = '';
+            el.customDestination.classList.remove('is-invalid');
+          }
+
+          if (isNaN(customMins) || customMins < 1 || customMins > 480) {
+            el.customDurError.textContent = 'أدخل مدة صحيحة بين 1 و 480 دقيقة.';
+            el.customDuration.classList.add('is-invalid');
+            valid = false;
+          } else {
+            el.customDurError.textContent = '';
+            el.customDuration.classList.remove('is-invalid');
+          }
+        }
+
+        if (!valid) return;
+
+        const student = el.studentName.value.trim();
+        if (student) saveStudentName(student);
+
+        const plan = getSelectedTripPlan();
+        const now = new Date();
+        const eta = new Date(now.getTime() + plan.minutes * 60000);
+
+        state.currentTicket = {
+          flightCode: makeTicketCode(state.mode),
+          student: student || 'مسافر مجتهد',
+          subject: subject,
+          mode: state.mode,
+          origin: plan.origin,
+          originCode: plan.originCode,
+          city: plan.city,
+          destCode: plan.code,
+          minutes: plan.minutes,
+          departTime: now,
+          etaTime: eta
+        };
+
+        renderTicket();
+        showView('ticket');
+      }
+
+      /* =================================================================
+         8. عرض بطاقة الصعود (Boarding Pass)
+         ================================================================= */
+      function renderTicket() {
+        const t = state.currentTicket;
+        if (!t) return;
+
+        const isPlane = t.mode === 'plane';
+        document.body.dataset.mode = t.mode;
+
+        el.bpModeIcon.innerHTML = isPlane ? ICONS.plane : ICONS.car;
+        el.bpConnectorIcon.innerHTML = isPlane ? ICONS.plane : ICONS.car;
+        el.bpCarrierTitle.textContent = isPlane ? 'رحلة مسار الجوية' : 'رحلة مسار البرية';
+        el.bpModeSubtitle.textContent = isPlane ? 'درجة التركيز العميق' : 'مسار قيادة هادئ نحو الهدف';
+        el.bpFlightCode.textContent = t.flightCode;
+        el.bpOriginCode.textContent = t.originCode;
+        el.bpOriginCity.textContent = t.origin;
+        el.bpDestCode.textContent = t.destCode;
+        el.bpDestCity.textContent = t.city;
+        el.bpDurationMid.textContent = formatShortDuration(t.minutes);
+        el.bpPassenger.textContent = t.student;
+        el.bpSubject.textContent = t.subject;
+        el.bpModeText.textContent = isPlane ? 'طائرة' : 'سيارة';
+        el.bpDurationText.textContent = formatDuration(t.minutes);
+
+        const now = new Date();
+        const eta = new Date(now.getTime() + t.minutes * 60000);
+        el.bpDepartTime.textContent = formatTimeHHMM(now);
+        el.bpDateText.textContent = formatArabicDate(now);
+        el.bpEtaTime.textContent = formatTimeHHMM(eta);
+        el.bpBarcodeText.textContent = t.flightCode + ' · ' + t.originCode + '-' + t.destCode;
+      }
+
+      /* =================================================================
+         9. تشغيل الرحلة والمؤقت الدقيق وحركة المسار بـ SVG
+         ================================================================= */
+      function startTrip() {
+        if (!state.currentTicket) return;
+
+        /* إذا كانت هناك رحلة سابقة جارية، أعد ضبط مؤقتها */
+        stopTimerLoop();
+
+        const totalMs = state.currentTicket.minutes * 60 * 1000;
+        const now = Date.now();
+
+        state.activeTrip = {
+          ...state.currentTicket,
+          startedAt: now,
+          totalMs: totalMs,
+          remainingMs: totalMs,
+          endAt: now + totalMs,
+          paused: false
+        };
+
+        showView('flight');
+        setupFlightVisuals();
+        tickTimer();
+        state.timerInterval = setInterval(tickTimer, 250);
+      }
+
+      function setupFlightVisuals() {
+        const trip = state.activeTrip;
+        if (!trip) return;
+
+        const isPlane = trip.mode === 'plane';
+        const accent = isPlane ? '#e8b86d' : '#3db8a8';
+        const pathData = isPlane ? ROUTE_PATHS.plane : ROUTE_PATHS.car;
+
+        document.body.dataset.mode = trip.mode;
+        el.sceneHeroStage.dataset.scene = trip.mode;
+        el.flightHeading.textContent = trip.subject;
+        el.flightMetaLine.textContent =
+          trip.origin + ' ← ' + trip.city + ' · ' + (isPlane ? 'طائرة' : 'سيارة') + ' · رقم الرحلة ' + trip.flightCode;
+
+        el.routeTrackPath.setAttribute('d', pathData);
+        el.routeProgressPath.setAttribute('d', pathData);
+        el.routeProgressPath.setAttribute('stroke', accent);
+        el.routeStartDot.setAttribute('stroke', accent);
+        el.moverHalo.setAttribute('fill', isPlane ? 'rgba(232, 184, 109, 0.14)' : 'rgba(61, 184, 168, 0.14)');
+        el.moverIcon.innerHTML = isPlane ? ICONS.planeMover : ICONS.carMover;
+
+        el.routeStartLabel.textContent = trip.origin;
+        el.routeEndLabel.textContent = trip.city;
+
+        /* إعداد طول المسار لإظهار التقدم بسلاسة عبر stroke-dashoffset */
+        const totalLength = el.routeProgressPath.getTotalLength();
+        el.routeProgressPath.style.strokeDasharray = String(totalLength);
+        el.routeProgressPath.style.strokeDashoffset = String(totalLength);
+
+        skyScene.setProgress(0, trip.mode);
+        updatePauseButtonUI();
+      }
+
+      function tickTimer() {
+        const trip = state.activeTrip;
+        if (!trip) return;
+
+        if (!trip.paused) {
+          trip.remainingMs = Math.max(0, trip.endAt - Date.now());
+        }
+
+        const elapsedMs = Math.max(0, trip.totalMs - trip.remainingMs);
+        const progress = trip.totalMs > 0 ? Math.min(1, elapsedMs / trip.totalMs) : 1;
+        const percent = Math.floor(progress * 100);
+        const clockStr = formatClock(trip.remainingMs / 1000);
+
+        el.timerClock.textContent = clockStr;
+        document.title = clockStr + ' | ' + trip.city + ' — مسار';
+
+        const eta = new Date(Date.now() + trip.remainingMs);
+        el.timerEtaLine.textContent = trip.paused
+          ? 'المؤقت متوقف مؤقتاً · أُنجز ' + percent + '%'
+          : 'الوصول المتوقع الساعة ' + formatTimeHHMM(eta) + ' · أُنجز ' + percent + '%';
+
+        el.progressFill.style.width = (progress * 100).toFixed(2) + '%';
+        el.elapsedLabel.textContent = 'المنقضي: ' + Math.floor(elapsedMs / 60000) + ' د';
+        el.percentLabel.textContent = percent + '%';
+        el.remainingLabel.textContent = 'المتبقي: ' + Math.ceil(trip.remainingMs / 60000) + ' د';
+
+        updateSvgMover(progress, trip.mode);
+        skyScene.setProgress(progress, trip.mode);
+
+        if (trip.remainingMs <= 0 && !trip.paused) {
+          completeTrip();
+        }
+      }
+
+      function updateSvgMover(progress, mode) {
+        const pathEl = el.routeProgressPath;
+        const totalLen = pathEl.getTotalLength();
+        const dist = totalLen * progress;
+
+        /* تحديث الخط المضيء للجزء المنجز من المسار */
+        pathEl.style.strokeDashoffset = String(Math.max(0, totalLen - dist));
+
+        const pt = pathEl.getPointAtLength(dist);
+        const aheadPt = pathEl.getPointAtLength(Math.min(totalLen, dist + 2));
+        const behindPt = pathEl.getPointAtLength(Math.max(0, dist - 2));
+        const dx = aheadPt.x - behindPt.x;
+        const dy = aheadPt.y - behindPt.y;
+
+        if (mode === 'plane') {
+          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+          el.routeMover.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ', ' + pt.y.toFixed(1) + ') rotate(' + angle.toFixed(1) + ')');
+        } else {
+          /* السيارة تتحرك من اليمين إلى اليسار مع إبقائها معتدلة غير مقلوبة */
+          const slope = Math.atan2(dy, Math.abs(dx) || 1) * (180 / Math.PI);
+          const clampedSlope = Math.max(-18, Math.min(18, slope));
+          el.routeMover.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ', ' + (pt.y - 6).toFixed(1) + ') rotate(' + (-clampedSlope).toFixed(1) + ') scale(-1, 1)');
+        }
+
+        if (progress >= 0.995) {
+          el.routeEndDot.setAttribute('stroke', mode === 'plane' ? '#e8b86d' : '#3db8a8');
+        }
+      }
+
+      function togglePause() {
+        const trip = state.activeTrip;
+        if (!trip) return;
+
+        if (trip.paused) {
+          trip.paused = false;
+          trip.endAt = Date.now() + trip.remainingMs;
+          showToast('تم استئناف الرحلة، بالتوفيق في التركيز.');
+        } else {
+          trip.remainingMs = Math.max(0, trip.endAt - Date.now());
+          trip.paused = true;
+          showToast('توقفت الرحلة مؤقتاً، خذ استراحة سريعة.');
+        }
+        updatePauseButtonUI();
+        tickTimer();
+      }
+
+      function updatePauseButtonUI() {
+        const paused = Boolean(state.activeTrip && state.activeTrip.paused);
+        el.flightStage.classList.toggle('is-paused', paused);
+        skyScene.setPaused(paused);
+        el.flightStatusText.textContent = paused ? 'متوقفة مؤقتاً' : 'في الطريق · وضع التركيز';
+        el.flightStatusText.classList.toggle('is-paused', paused);
+        el.pauseResumeText.textContent = paused ? 'استئناف الرحلة' : 'إيقاف مؤقت';
+        el.pauseResumeIcon.innerHTML = paused
+          ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+          : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+      }
+
+      function stopTimerLoop() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        skyScene.stop();
+        document.body.classList.remove('is-flight-active');
+        document.title = 'مسار | رحلات التركيز والدراسة';
+      }
+
+      /* =================================================================
+         9.1 محرك المشهد الواقعي بـ Canvas (سماء ديناميكية + غيوم + طريق ليلي/نهاري)
+         ================================================================= */
+      const skyScene = {
+        canvas: el.tripSceneCanvas,
+        ctx: null,
+        rafId: null,
+        running: false,
+        lastTs: 0,
+        width: 0,
+        height: 0,
+        progress: 0,
+        mode: 'plane',
+        paused: false,
+        speedFactor: 1,
+        timeSec: 0,
+        clouds: [],
+        stars: [],
+        lamps: [],
+        hillOffset: 0,
+        roadOffset: 0,
+        reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+
+        /* مراحل ألوان السماء الهادئة والمريحة للعين من الإقلاع (0%) حتى الوصول (100%) */
+        paletteStops: [
+          { at: 0.00, top: [26, 44, 82],  mid: [72, 98, 138],  horizon: [192, 152, 132], starAlpha: 0.05, sunAlpha: 0.72, moonAlpha: 0.0, lampGlow: 0.18, label: 'فجر صافٍ' },
+          { at: 0.24, top: [24, 62, 108], mid: [56, 108, 148], horizon: [134, 168, 194], starAlpha: 0.0,  sunAlpha: 0.80, moonAlpha: 0.0, lampGlow: 0.0,  label: 'صباح هادئ' },
+          { at: 0.50, top: [24, 52, 94],  mid: [64, 96, 132],  horizon: [168, 148, 128], starAlpha: 0.0,  sunAlpha: 0.74, moonAlpha: 0.0, lampGlow: 0.06, label: 'أواخر النهار' },
+          { at: 0.74, top: [20, 27, 56],  mid: [76, 56, 86],   horizon: [176, 110, 86],  starAlpha: 0.38, sunAlpha: 0.42, moonAlpha: 0.40, lampGlow: 0.72, label: 'غروب دافئ' },
+          { at: 1.00, top: [6, 10, 22],   mid: [13, 24, 48],   horizon: [25, 42, 72],    starAlpha: 0.88, sunAlpha: 0.0,  moonAlpha: 0.88, lampGlow: 0.92, label: 'ليل هادئ' }
+        ],
+
+        initAssets() {
+          if (this.clouds.length) return;
+          /* 3 طبقات غيوم بطيئة وناعمة جداً حتى لا تشتت الطالب */
+          for (let i = 0; i < 12; i++) {
+            const layer = i < 4 ? 0 : i < 8 ? 1 : 2;
+            const scale = layer === 0 ? 0.7 + Math.random() * 0.3 : layer === 1 ? 0.95 + Math.random() * 0.4 : 1.25 + Math.random() * 0.45;
+            this.clouds.push({
+              x: Math.random() * 1.35 - 0.15,
+              y: layer === 0 ? 0.10 + Math.random() * 0.25 : layer === 1 ? 0.22 + Math.random() * 0.36 : 0.52 + Math.random() * 0.32,
+              scale: scale,
+              speed: (layer === 0 ? 0.0025 : layer === 1 ? 0.0055 : 0.0095) * (0.85 + Math.random() * 0.3),
+              alpha: layer === 0 ? 0.14 : layer === 1 ? 0.21 : 0.27,
+              puffs: [
+                { ox: -46, oy: 6, r: 24 },
+                { ox: -18, oy: -8, r: 32 },
+                { ox: 18, oy: -3, r: 28 },
+                { ox: 46, oy: 8, r: 22 }
+              ]
+            });
+          }
+
+          /* نجوم متلألئة ببطء وهدوء في النصف العلوي من السماء */
+          for (let i = 0; i < 64; i++) {
+            this.stars.push({
+              x: Math.random(),
+              y: Math.random() * 0.66,
+              r: 0.7 + Math.random() * 1.2,
+              phase: Math.random() * Math.PI * 2,
+              freq: 0.22 + Math.random() * 0.4
+            });
+          }
+
+          /* مواقع أعمدة الإنارة على جانب الطريق (مشهد السيارة) */
+          for (let i = 0; i < 6; i++) {
+            this.lamps.push(i / 6);
+          }
+        },
+
+        resize() {
+          if (!this.canvas) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = window.innerWidth;
+          this.height = window.innerHeight;
+          this.canvas.width = Math.floor(this.width * dpr);
+          this.canvas.height = Math.floor(this.height * dpr);
+          this.canvas.style.width = this.width + 'px';
+          this.canvas.style.height = this.height + 'px';
+          this.ctx = this.canvas.getContext('2d');
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        },
+
+        start() {
+          this.initAssets();
+          this.resize();
+          if (this.running) return;
+          this.running = true;
+          this.lastTs = performance.now();
+          const loop = (ts) => {
+            if (!this.running) return;
+            const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+            this.lastTs = ts;
+            this.update(dt);
+            this.draw();
+            this.rafId = requestAnimationFrame(loop);
+          };
+          this.rafId = requestAnimationFrame(loop);
+        },
+
+        stop() {
+          this.running = false;
+          if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+        },
+
+        setProgress(progress, mode) {
+          this.progress = Math.max(0, Math.min(1, progress));
+          if (mode) this.mode = mode;
+          const sky = this.samplePalette(this.progress);
+          if (el.skyPhaseText) el.skyPhaseText.textContent = sky.label;
+          if (el.sceneHeroStage) {
+            el.sceneHeroStage.style.setProperty('--night-lights', sky.lampGlow.toFixed(2));
+          }
+        },
+
+        setPaused(paused) {
+          this.paused = Boolean(paused);
+        },
+
+        lerp(a, b, t) {
+          return a + (b - a) * t;
+        },
+
+        lerpRgb(c1, c2, t) {
+          return [
+            Math.round(this.lerp(c1[0], c2[0], t)),
+            Math.round(this.lerp(c1[1], c2[1], t)),
+            Math.round(this.lerp(c1[2], c2[2], t))
+          ];
+        },
+
+        samplePalette(p) {
+          const stops = this.paletteStops;
+          for (let i = 0; i < stops.length - 1; i++) {
+            const a = stops[i];
+            const b = stops[i + 1];
+            if (p >= a.at && p <= b.at) {
+              const t = (p - a.at) / (b.at - a.at || 1);
+              return {
+                top: this.lerpRgb(a.top, b.top, t),
+                mid: this.lerpRgb(a.mid, b.mid, t),
+                horizon: this.lerpRgb(a.horizon, b.horizon, t),
+                starAlpha: this.lerp(a.starAlpha, b.starAlpha, t),
+                sunAlpha: this.lerp(a.sunAlpha, b.sunAlpha, t),
+                moonAlpha: this.lerp(a.moonAlpha, b.moonAlpha, t),
+                lampGlow: this.lerp(a.lampGlow, b.lampGlow, t),
+                label: p < 0.14 ? stops[0].label : p < 0.39 ? stops[1].label : p < 0.62 ? stops[2].label : p < 0.85 ? stops[3].label : stops[4].label
+              };
+            }
+          }
+          return stops[stops.length - 1];
+        },
+
+        update(dt) {
+          const targetSpeed = (this.paused || this.reducedMotion) ? 0 : 1;
+          this.speedFactor += (targetSpeed - this.speedFactor) * Math.min(1, dt * 4.5);
+          this.timeSec += dt;
+
+          const effDt = dt * this.speedFactor;
+          /* تحريك الغيوم من اليسار إلى اليمين (اتجاه معاكس لحركة الطائرة والسيارة المتجهتين يساراً) */
+          const cloudMul = this.mode === 'plane' ? 1.0 : 0.45;
+          for (let i = 0; i < this.clouds.length; i++) {
+            const c = this.clouds[i];
+            c.x += c.speed * cloudMul * effDt;
+            if (c.x > 1.25) c.x = -0.25;
+          }
+
+          if (this.mode === 'car') {
+            this.hillOffset = (this.hillOffset + effDt * 12) % 10000;
+            this.roadOffset = (this.roadOffset + effDt * 55) % 120;
+            for (let i = 0; i < this.lamps.length; i++) {
+              this.lamps[i] += effDt * 0.045;
+              if (this.lamps[i] > 1.12) this.lamps[i] -= 1.24;
+            }
+          }
+        },
+
+        draw() {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          const w = this.width;
+          const h = this.height;
+          const p = this.progress;
+          const sky = this.samplePalette(p);
+
+          /* 1. التدرج اللوني الديناميكي للسماء */
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, 'rgb(' + sky.top.join(',') + ')');
+          grad.addColorStop(0.54, 'rgb(' + sky.mid.join(',') + ')');
+          grad.addColorStop(1, 'rgb(' + sky.horizon.join(',') + ')');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          /* 2. النجوم المتلألئة ببطء عند الغروب والليل */
+          if (sky.starAlpha > 0.01) {
+            for (let i = 0; i < this.stars.length; i++) {
+              const s = this.stars[i];
+              const twinkle = this.reducedMotion ? 0.85 : (0.78 + 0.22 * Math.sin(this.timeSec * s.freq + s.phase));
+              ctx.globalAlpha = sky.starAlpha * twinkle * 0.82;
+              ctx.fillStyle = '#f8fafc';
+              ctx.beginPath();
+              ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          /* 3. الشمس تنزلق بهدوء عبر قوس السماء مع تقدم الرحلة */
+          if (sky.sunAlpha > 0.02) {
+            const sunT = Math.min(1, p / 0.82);
+            const sx = w * (0.86 - sunT * 0.72);
+            const sy = h * (0.48 - Math.sin(sunT * Math.PI) * 0.34);
+            const sunGlow = ctx.createRadialGradient(sx, sy, 6, sx, sy, 145);
+            sunGlow.addColorStop(0, 'rgba(255, 240, 198, ' + (sky.sunAlpha * 0.92).toFixed(3) + ')');
+            sunGlow.addColorStop(0.22, 'rgba(255, 206, 145, ' + (sky.sunAlpha * 0.36).toFixed(3) + ')');
+            sunGlow.addColorStop(1, 'rgba(255, 190, 120, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 145, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 247, 224, ' + (sky.sunAlpha * 0.95).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* 4. القمر الهادئ يظهر في الثلث الأخير من الرحلة */
+          if (sky.moonAlpha > 0.02) {
+            const mx = w * 0.22;
+            const my = h * 0.21;
+            const moonGlow = ctx.createRadialGradient(mx, my, 4, mx, my, 76);
+            moonGlow.addColorStop(0, 'rgba(232, 238, 248, ' + (sky.moonAlpha * 0.42).toFixed(3) + ')');
+            moonGlow.addColorStop(1, 'rgba(200, 215, 240, 0)');
+            ctx.fillStyle = moonGlow;
+            ctx.beginPath();
+            ctx.arc(mx, my, 76, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(241, 245, 249, ' + (sky.moonAlpha * 0.92).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.arc(mx, my, 18, 0, Math.PI * 2);
+            ctx.fill();
+            const moonBg = this.lerpRgb(sky.top, sky.mid, 0.39);
+            ctx.fillStyle = 'rgb(' + moonBg.join(',') + ')';
+            ctx.beginPath();
+            ctx.arc(mx + 7, my - 4, 15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* 5. الغيوم البيضاء الناعمة متعددة الطبقات */
+          const cloudTint = [
+            Math.round(this.lerp(255, sky.horizon[0], 0.28)),
+            Math.round(this.lerp(255, sky.horizon[1], 0.28)),
+            Math.round(this.lerp(255, sky.horizon[2], 0.28))
+          ];
+          const maxCloudY = this.mode === 'car' ? 0.56 : 0.9;
+          for (let i = 0; i < this.clouds.length; i++) {
+            const c = this.clouds[i];
+            if (c.y > maxCloudY) continue;
+            const cx = c.x * w;
+            const cy = c.y * h;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(c.scale, c.scale);
+            ctx.fillStyle = 'rgba(' + cloudTint.join(',') + ', ' + (c.alpha * (this.mode === 'plane' ? 1 : 0.65)).toFixed(3) + ')';
+            ctx.beginPath();
+            for (let j = 0; j < c.puffs.length; j++) {
+              const pf = c.puffs[j];
+              ctx.moveTo(pf.ox + pf.r, pf.oy);
+              ctx.arc(pf.ox, pf.oy, pf.r, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            ctx.restore();
+          }
+
+          /* 6. تفاصيل مشهد السيارة (التلال + أعمدة الإنارة + الطريق المتحرك) */
+          if (this.mode === 'car') {
+            this.drawRoadScenery(ctx, w, h, sky);
+          }
+        },
+
+        drawRoadScenery(ctx, w, h, sky) {
+          const roadTop = h * 0.78;
+          const nightFactor = sky.lampGlow;
+
+          /* طبقة التلال البعيدة الهادئة */
+          const farColor = this.lerpRgb([56, 76, 108], [16, 24, 42], nightFactor * 0.85);
+          ctx.fillStyle = 'rgba(' + farColor.join(',') + ', 0.82)';
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w + 40; x += 40) {
+            const y = roadTop - 64 + Math.sin((x + this.hillOffset * 0.35) * 0.0042) * 34 + Math.cos((x + this.hillOffset * 0.22) * 0.009) * 14;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          /* طبقة التلال القريبة */
+          const nearColor = this.lerpRgb([35, 50, 74], [10, 16, 30], nightFactor * 0.88);
+          ctx.fillStyle = 'rgba(' + nearColor.join(',') + ', 0.94)';
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w + 32; x += 32) {
+            const y = roadTop - 24 + Math.sin((x + this.hillOffset * 0.78) * 0.0068) * 20 + Math.cos((x + this.hillOffset * 0.52) * 0.013) * 8;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          /* أعمدة الإنارة المتحركة على جانب الطريق (تضيء دافئاً عند الغروب والليل) */
+          for (let i = 0; i < this.lamps.length; i++) {
+            const lx = this.lamps[i] * w;
+            const poleTop = roadTop - 78;
+            ctx.strokeStyle = 'rgba(180, 196, 218, 0.34)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(lx, roadTop + 2);
+            ctx.lineTo(lx, poleTop);
+            ctx.lineTo(lx - 14, poleTop + 3);
+            ctx.stroke();
+
+            if (nightFactor > 0.05) {
+              const halo = ctx.createRadialGradient(lx - 14, poleTop + 4, 2, lx - 14, poleTop + 28, 66);
+              halo.addColorStop(0, 'rgba(255, 224, 150, ' + (nightFactor * 0.42).toFixed(3) + ')');
+              halo.addColorStop(0.35, 'rgba(255, 204, 120, ' + (nightFactor * 0.14).toFixed(3) + ')');
+              halo.addColorStop(1, 'rgba(255, 195, 100, 0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(lx - 14, poleTop + 26, 66, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = nightFactor > 0.2 ? 'rgba(255, 240, 196, 0.82)' : 'rgba(203, 213, 225, 0.45)';
+            ctx.beginPath();
+            ctx.arc(lx - 14, poleTop + 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* سطح الطريق الأسفلتي أسفل الخلفية */
+          const roadGrad = ctx.createLinearGradient(0, roadTop, 0, h);
+          roadGrad.addColorStop(0, '#182132');
+          roadGrad.addColorStop(1, '#090e19');
+          ctx.fillStyle = roadGrad;
+          ctx.fillRect(0, roadTop, w, h - roadTop);
+
+          /* خط حافة الطريق العلوية */
+          ctx.fillStyle = 'rgba(238, 242, 247, 0.16)';
+          ctx.fillRect(0, roadTop, w, 2);
+
+          /* الخطوط البيضاء المتقطعة المتحركة بهدوء في وسط الطريق */
+          const laneY = roadTop + (h - roadTop) * 0.42;
+          ctx.fillStyle = 'rgba(238, 242, 247, 0.26)';
+          for (let x = -120 + this.roadOffset; x < w + 120; x += 120) {
+            ctx.fillRect(x, laneY, 58, 4);
+          }
+        }
+      };
+
+      window.addEventListener('resize', () => {
+        if (skyScene.running) skyScene.resize();
+      });
+
+      function completeTrip() {
+        const trip = state.activeTrip;
+        if (!trip) return;
+
+        stopTimerLoop();
+        audioEngine.playArrivalChime();
+
+        const record = {
+          id: 'trip_' + Date.now(),
+          flightCode: trip.flightCode,
+          student: trip.student,
+          subject: trip.subject,
+          mode: trip.mode,
+          origin: trip.origin,
+          originCode: trip.originCode,
+          city: trip.city,
+          destCode: trip.destCode,
+          minutes: trip.minutes,
+          completedAt: new Date().toISOString()
+        };
+
+        state.trips.unshift(record);
+        saveTrips();
+        state.lastArrival = record;
+        state.activeTrip = null;
+        state.currentTicket = null;
+
+        renderArrivalScreen(record);
+        showView('arrival');
+      }
+
+      function renderArrivalScreen(record) {
+        const isPlane = record.mode === 'plane';
+        const color = isPlane ? '#e8b86d' : '#3db8a8';
+        const dateStr = formatArabicDate(new Date(record.completedAt));
+
+        el.arrivalSubtitle.textContent =
+          'مبارك يا ' + record.student + '! وصلت إلى ' + record.city + ' وأُضيف ختم جديد إلى جواز سفرك.';
+        el.arrivalSubject.textContent = record.subject;
+        el.arrivalRoute.textContent = record.origin + ' ← ' + record.city;
+        el.arrivalDuration.textContent = formatDuration(record.minutes);
+
+        /* ختم وصول رقمي دائري بصيغة SVG */
+        el.arrivalStampPreview.innerHTML =
+          '<svg width="168" height="168" viewBox="0 0 168 168" style="transform: rotate(-7deg);">' +
+            '<circle cx="84" cy="84" r="76" fill="none" stroke="' + color + '" stroke-width="3" stroke-dasharray="7 5" opacity="0.9"/>' +
+            '<circle cx="84" cy="84" r="64" fill="rgba(16, 24, 41, 0.85)" stroke="' + color + '" stroke-width="1.8"/>' +
+            '<text x="84" y="54" text-anchor="middle" fill="' + color + '" font-size="11" font-weight="600" font-family="IBM Plex Sans Arabic, sans-serif">ختم الوصول</text>' +
+            '<text x="84" y="88" text-anchor="middle" fill="#eef2f7" font-size="24" font-weight="700" font-family="IBM Plex Mono, monospace">' + escapeHtml(record.destCode) + '</text>' +
+            '<text x="84" y="110" text-anchor="middle" fill="' + color + '" font-size="14" font-weight="700" font-family="Tajawal, sans-serif">' + escapeHtml(record.city) + '</text>' +
+            '<text x="84" y="129" text-anchor="middle" fill="#b0bfd4" font-size="10.5" font-family="IBM Plex Sans Arabic, sans-serif">' + escapeHtml(dateStr) + '</text>' +
+          '</svg>';
+      }
+
+      /* =================================================================
+         10. جواز السفر وسجل الرحلات والإحصاءات
+         ================================================================= */
+      function renderPassport() {
+        const allTrips = state.trips;
+        const totalMinutes = allTrips.reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
+        const airCount = allTrips.filter((t) => t.mode === 'plane').length;
+        const carCount = allTrips.filter((t) => t.mode === 'car').length;
+        const uniqueCities = new Set(allTrips.map((t) => t.city)).size;
+
+        el.statTotalHours.textContent = formatShortDuration(totalMinutes);
+        el.statTotalMinutesSub.textContent = totalMinutes + ' دقيقة تركيز مكتملة';
+        el.statTripCount.textContent = String(allTrips.length);
+        el.statSplitSub.textContent = airCount + ' جوية · ' + carCount + ' برية';
+        el.statUniqueDest.textContent = String(uniqueCities);
+
+        if (allTrips.length > 0) {
+          const longest = allTrips.reduce((best, t) => (t.minutes > best.minutes ? t : best), allTrips[0]);
+          el.statLongest.textContent = formatShortDuration(longest.minutes);
+          el.statLongestDest.textContent = 'إلى ' + longest.city;
+        } else {
+          el.statLongest.textContent = '0 د';
+          el.statLongestDest.textContent = 'بانتظار رحلتك الأولى';
+        }
+
+        const filtered = state.passportFilter === 'all'
+          ? allTrips
+          : allTrips.filter((t) => t.mode === state.passportFilter);
+
+        if (allTrips.length === 0) {
+          el.passportContent.innerHTML =
+            '<div class="empty-state">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="4" y="2" width="16" height="20" rx="2"></rect>' +
+                '<circle cx="12" cy="10" r="3"></circle>' +
+                '<path d="M8 17h8"></path>' +
+              '</svg>' +
+              '<h3>جواز سفرك لا يزال فارغاً</h3>' +
+              '<p>أكمل أول رحلة دراسية ليُضاف أول ختم وصول وتبدأ ببناء سجل ساعاتك.</p>' +
+              '<button type="button" class="btn btn-primary" id="emptyStartBtn">ابدأ أول رحلة الآن</button>' +
+            '</div>';
+          document.getElementById('emptyStartBtn').addEventListener('click', () => showView('setup'));
+          return;
+        }
+
+        if (filtered.length === 0) {
+          el.passportContent.innerHTML =
+            '<div class="empty-state">' +
+              '<h3>لا توجد رحلات مطابقة لهذا التصنيف</h3>' +
+              '<p>جرّب اختيار تصنيف آخر لعرض بقية أختامك.</p>' +
+            '</div>';
+          return;
+        }
+
+        const stampsHtml = filtered.map((t, i) => {
+          const tilts = [-2.1, 1.4, -0.9, 1.9, -1.6, 0.8];
+          const tilt = tilts[i % tilts.length];
+          const isCar = t.mode === 'car';
+          const dateStr = formatArabicDate(new Date(t.completedAt));
+          return (
+            '<article class="passport-stamp ' + (isCar ? 'is-car' : '') + '" style="--tilt:' + tilt + 'deg;">' +
+              '<div class="stamp-code">' + escapeHtml(t.destCode) + '</div>' +
+              '<div class="stamp-city">' + escapeHtml(t.city) + '</div>' +
+              '<div class="stamp-subject" title="' + escapeHtml(t.subject) + '">' + escapeHtml(t.subject) + '</div>' +
+              '<div class="stamp-footer">' + formatShortDuration(t.minutes) + ' · ' + escapeHtml(dateStr) + '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        const rowsHtml = filtered.map((t) => {
+          const isCar = t.mode === 'car';
+          const dateStr = formatArabicDate(new Date(t.completedAt));
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(t.subject) + '</strong><span class="log-route-sub">' + escapeHtml(t.student) + '</span></td>' +
+              '<td>' + escapeHtml(t.origin) + ' ← ' + escapeHtml(t.city) + '<span class="log-route-sub mono">' + escapeHtml(t.flightCode) + '</span></td>' +
+              '<td class="' + (isCar ? 'mode-text-car' : 'mode-text-air') + '">' + (isCar ? 'سيارة' : 'طائرة') + '</td>' +
+              '<td class="tabular">' + formatDuration(t.minutes) + '</td>' +
+              '<td class="tabular" style="color: var(--text-secondary);">' + escapeHtml(dateStr) + '</td>' +
+              '<td style="text-align: center;">' +
+                '<button type="button" class="icon-action" data-delete-id="' + escapeHtml(t.id) + '" aria-label="حذف هذه الرحلة" title="حذف الرحلة">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>' +
+                '</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        el.passportContent.innerHTML =
+          '<div class="stamps-grid">' + stampsHtml + '</div>' +
+          '<h2 class="passport-section-title" style="margin-bottom: 1rem;">سجل الرحلات المنجزة</h2>' +
+          '<div class="log-panel">' +
+            '<div class="table-scroll">' +
+              '<table class="log-table">' +
+                '<thead>' +
+                  '<tr>' +
+                    '<th>المادة الدراسية</th>' +
+                    '<th>المسار</th>' +
+                    '<th>الوسيلة</th>' +
+                    '<th>المدة</th>' +
+                    '<th>التاريخ</th>' +
+                    '<th style="text-align: center;">إجراء</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody>' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+          '<div class="passport-footer-actions">' +
+            '<button type="button" class="btn btn-ghost" id="clearAllTripsBtn">مسح السجل بالكامل</button>' +
+          '</div>';
+
+        el.passportContent.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteId;
+            openConfirmModal(
+              'حذف الرحلة',
+              'هل تريد حذف هذه الرحلة من جواز سفرك الدراسي؟ لا يمكن التراجع عن هذا الإجراء.',
+              'حذف الرحلة',
+              () => {
+                state.trips = state.trips.filter((t) => t.id !== id);
+                saveTrips();
+                renderPassport();
+                showToast('تم حذف الرحلة من السجل.');
+              }
+            );
+          });
+        });
+
+        const clearBtn = document.getElementById('clearAllTripsBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            openConfirmModal(
+              'مسح جميع الرحلات',
+              'سيؤدي هذا إلى حذف كافة الأختام والرحلات المحفوظة في متصفحك. هل أنت متأكد؟',
+              'نعم، امسح السجل',
+              () => {
+                state.trips = [];
+                saveTrips();
+                renderPassport();
+                showToast('تم مسح سجل الرحلات.');
+              }
+            );
+          });
+        }
+      }
+
+      /* =================================================================
+         11. نافذة التأكيد الداخلية (بديل آمن ولطيف لـ window.confirm)
+         ================================================================= */
+      function openConfirmModal(title, message, confirmText, onConfirm, cancelText) {
+        el.modalTitle.textContent = title;
+        el.modalMessage.textContent = message;
+        el.modalConfirmBtn.textContent = confirmText || 'تأكيد';
+        el.modalCancelBtn.textContent = cancelText || 'العودة';
+        state.modalAction = onConfirm;
+        el.confirmModal.classList.add('is-open');
+        el.modalCancelBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        el.confirmModal.classList.remove('is-open');
+        state.modalAction = null;
+      }
+
+      /* =================================================================
+         12. ربط الأحداث وتهيئة التطبيق عند التحميل
+         ================================================================= */
+      function bindEvents() {
+        el.brandLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          showView(state.activeTrip ? 'flight' : 'setup');
+        });
+
+        el.navBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.nav;
+            if (target === 'ticket' && !state.currentTicket) return;
+            if (target === 'flight' && !state.activeTrip) return;
+            showView(target);
+          });
+        });
+
+        el.modeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => setTravelMode(btn.dataset.selectMode));
+        });
+
+        el.tabPresetDest.addEventListener('click', () => setDestType('preset'));
+        el.tabCustomDest.addEventListener('click', () => setDestType('custom'));
+
+        el.presetMinButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.customDuration.value = btn.dataset.presetMin;
+            el.presetMinButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+            el.customDurError.textContent = '';
+            el.customDuration.classList.remove('is-invalid');
+            updateRoutePreviewStrip();
+          });
+        });
+
+        [el.customDestination, el.customOrigin, el.customDuration].forEach((input) => {
+          input.addEventListener('input', () => {
+            if (input === el.customDuration) {
+              const val = el.customDuration.value;
+              el.presetMinButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.presetMin === val));
+            }
+            updateRoutePreviewStrip();
+          });
+        });
+
+        el.subjectName.addEventListener('input', () => {
+          if (el.subjectName.value.trim()) {
+            el.subjectError.textContent = '';
+            el.subjectName.classList.remove('is-invalid');
+          }
+        });
+
+        el.tripForm.addEventListener('submit', handleIssueTicket);
+        el.startTripBtn.addEventListener('click', startTrip);
+        el.editTicketBtn.addEventListener('click', () => showView('setup'));
+
+        el.pauseResumeBtn.addEventListener('click', togglePause);
+        el.endEarlyBtn.addEventListener('click', () => {
+          openConfirmModal(
+            'هل تريد إنهاء الرحلة مبكراً؟',
+            'أنت تبذل جهداً رائعاً! عند الإنهاء المبكر لن تُضاف هذه الرحلة كختم مكتمل في جواز سفرك.',
+            'نعم، إنهاء الرحلة',
+            () => {
+              stopTimerLoop();
+              state.activeTrip = null;
+              state.currentTicket = null;
+              showView('setup');
+              showToast('تم إنهاء الرحلة. يمكنك البدء من جديد متى شئت.');
+            },
+            'العودة للتركيز'
+          );
+        });
+
+        /* أحداث الصوت البرمجي */
+        el.audioBtns.forEach((btn) => {
+          btn.addEventListener('click', () => audioEngine.play(btn.dataset.sound));
+        });
+
+        el.quickAudioBtn.addEventListener('click', () => {
+          if (state.soundMode === 'off') {
+            audioEngine.play(state.activeTrip && state.activeTrip.mode === 'car' ? 'rain' : 'cabin');
+          } else {
+            audioEngine.play('off');
+          }
+        });
+
+        el.volumeSlider.addEventListener('input', () => {
+          audioEngine.setVolume(parseInt(el.volumeSlider.value, 10));
+        });
+
+        el.viewPassportAfterBtn.addEventListener('click', () => showView('passport'));
+        el.newTripAfterBtn.addEventListener('click', () => {
+          el.subjectName.value = '';
+          showView('setup');
+        });
+
+        el.filterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.passportFilter = btn.dataset.filter;
+            el.filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            renderPassport();
+          });
+        });
+
+        el.modalCancelBtn.addEventListener('click', closeConfirmModal);
+        el.modalConfirmBtn.addEventListener('click', () => {
+          const action = state.modalAction;
+          closeConfirmModal();
+          if (typeof action === 'function') action();
+        });
+        el.confirmModal.addEventListener('click', (e) => {
+          if (e.target === el.confirmModal) closeConfirmModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && el.confirmModal.classList.contains('is-open')) {
+            closeConfirmModal();
+          }
+        });
+      }
+
+      /* تهيئة الحالة الابتدائية عند فتح الصفحة */
+      function init() {
+        el.studentName.value = loadStudentName();
+        setTravelMode('plane');
+        setDestType('preset');
+        bindEvents();
+        updateAudioUI();
+        /* تحديث وقت الوصول المتوقع في معاينة الشاشة الأولى كل 30 ثانية */
+        setInterval(() => {
+          if (el.views.setup.classList.contains('is-active')) {
+            updateRoutePreviewStrip();
+          }
+        }, 30000);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "مسار | رحلات التركيز والدراسة",
+  "description": "تطبيق ويب عربي مستقل للتركيز والدراسة لطلاب الجامعة مستوحى من رحلات السفر، مع بطاقة صعود ومؤقت بصري وصوت أجواء وجواز سفر رقمي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
